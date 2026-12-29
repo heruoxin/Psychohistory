@@ -1,0 +1,5259 @@
+{
+  "meta": {
+    "project": "FutureHistory-2027-2077",
+    "file": "data/calibrated_priors_2026.json",
+    "version": "1.0.0",
+    "t0": "2026-12-29",
+    "author": "synth-baseline (Wave 2)",
+    "inputs": [
+      "data/raw/d1_compute_algos.md",
+      "data/raw/d2_energy_physics.md",
+      "data/raw/d3_macro_labor_capital.md",
+      "data/raw/d4_demographics_bio_bci.md",
+      "data/raw/d5_geopolitics_warfare.md",
+      "data/raw/d6_society_epistemics.md",
+      "data/raw/d7_cliodynamics_transitions.md"
+    ],
+    "quantile_convention": "p20/p50/p80 = 60% central credible interval (CHARTER §3)",
+    "distribution_convention": {
+      "split_normal": "两段正态：左 σ=(p50−p20)/0.8416，右 σ=(p80−p50)/0.8416",
+      "log_split_normal": "对 ln(x) 做 split_normal",
+      "logit_split_normal": "对 logit(x) 做 split_normal（份额）",
+      "beta": "MC 中以 logit_split_normal 近似；可替换为矩匹配 Beta",
+      "fixed": "确定值"
+    },
+    "regime_modifier_convention": {
+      "invariant": "三模态共用 p20/p50/p80",
+      "regime_quantiles": "S/L/E 各自 [p20,p50,p80]；顶层 p20/p50/p80 为按 pooled_prior 加权的混合分位（MC 计算，30 万样本）",
+      "multiplier": "抽样值 × 模态乘子",
+      "additive_shift": "抽样值 + 模态平移（年份类）",
+      "conditional_on_regime": "仅在指定模态下有定义"
+    },
+    "evidence_labels": {
+      "A": "官方统计/一手数据",
+      "B": "同行评议/工作论文",
+      "C": "行业/二手汇编",
+      "D": "推导量（公式见 source_ref 或 docs/01）",
+      "E": "本库或上游的模型估计/合成",
+      "J": "判断性先验（需 ±2× 敏感性）"
+    },
+    "baseline_null_meaning": "baseline_2026=null 表示 2026 年无可观测值（未来事件年份/阈值/未来状态）",
+    "n_parameters": 249
+  },
+  "regime_model": {
+    "definition": "R_S 停滞 / R_L 线性 / R_E 指数（CHARTER §3）；权重为‘轨迹类别’先验",
+    "expert_inputs": {
+      "D1_data_compute": {
+        "S": 0.2,
+        "L": 0.45,
+        "E": 0.35,
+        "ci": {
+          "S": [
+            0.14,
+            0.26
+          ],
+          "L": [
+            0.38,
+            0.52
+          ],
+          "E": [
+            0.28,
+            0.42
+          ]
+        }
+      },
+      "D3_data_macro": {
+        "S": 0.3,
+        "L": 0.45,
+        "E": 0.25
+      }
+    },
+    "pooling_method": "logarithmic opinion pool p_k ∝ Π_i p_ik^{w_i}, w=(0.5,0.5)",
+    "pooled_prior": {
+      "S": 0.2472,
+      "L": 0.4542,
+      "E": 0.2986
+    },
+    "normalizer_Z": 0.99075,
+    "linear_pool_reference": {
+      "S": 0.25,
+      "L": 0.45,
+      "E": 0.3
+    },
+    "weight_sensitivity": {
+      "w_D1=0.3": {
+        "S": 0.2677,
+        "L": 0.4535,
+        "E": 0.2787
+      },
+      "w_D1=0.4": {
+        "S": 0.2574,
+        "L": 0.454,
+        "E": 0.2886
+      },
+      "w_D1=0.5": {
+        "S": 0.2472,
+        "L": 0.4542,
+        "E": 0.2986
+      },
+      "w_D1=0.6": {
+        "S": 0.2373,
+        "L": 0.454,
+        "E": 0.3087
+      },
+      "w_D1=0.7": {
+        "S": 0.2276,
+        "L": 0.4535,
+        "E": 0.3189
+      }
+    },
+    "uncertainty": {
+      "sd_within_expert": 0.0792,
+      "sd_between_expert": {
+        "S": 0.05,
+        "L": 0.0,
+        "E": 0.05
+      },
+      "dirichlet_concentration_a0": 27.2,
+      "dirichlet_alpha": {
+        "S": 6.724,
+        "L": 12.352,
+        "E": 8.12
+      },
+      "marginal_quantiles_p20_p50_p80": {
+        "S": [
+          0.1761,
+          0.2406,
+          0.3146
+        ],
+        "L": [
+          0.3734,
+          0.453,
+          0.5346
+        ],
+        "E": [
+          0.2237,
+          0.2937,
+          0.3715
+        ]
+      }
+    },
+    "markov_switching": {
+      "time_step": "1 year",
+      "epochs": {
+        "E1_2027_2032": [
+          2027,
+          2032
+        ],
+        "E2_2033_2045": [
+          2033,
+          2045
+        ],
+        "E3_2046_2077": [
+          2046,
+          2077
+        ]
+      },
+      "construction": "a→b 年转移概率 = Σ_triggers hazard_epoch × P(a→b | trigger)；对角线 = 1 − 行外流",
+      "triggers": [
+        {
+          "id": "TR01_ai_capex_crash",
+          "description": "AI 资产估值/capex 回撤 ≥40%（Perez 转折点出清）",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.06,
+            "E2_2033_2045": 0.03,
+            "E3_2046_2077": 0.02
+          },
+          "transition_effects": {
+            "E>L": 0.35,
+            "L>S": 0.25,
+            "E>S": 0.05
+          },
+          "source_ref": "D3 §4.3 (λ=0.06 2027–32); D7 P7-05"
+        },
+        {
+          "id": "TR02_taiwan_blockade",
+          "description": "台海封锁/入侵，先进逻辑供给中断 3–5 年",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.025,
+            "E2_2033_2045": 0.02,
+            "E3_2046_2077": 0.012
+          },
+          "transition_effects": {
+            "E>L": 0.45,
+            "E>S": 0.15,
+            "L>S": 0.4
+          },
+          "source_ref": "D5 H02 P50 2.5%/yr"
+        },
+        {
+          "id": "TR03_data_wall_unresolved",
+          "description": "公开人类文本耗尽且合成数据/RL 环境未能替代",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.035,
+            "E2_2033_2045": 0.0,
+            "E3_2046_2077": 0.0
+          },
+          "transition_effects": {
+            "L>S": 0.6,
+            "E>L": 0.3
+          },
+          "source_ref": "D1 t_data_wall 2028 [2027.0,2030.2]; R_S t_wall 2029.3"
+        },
+        {
+          "id": "TR04_supply_wall_euv_hbm",
+          "description": "EUV/HBM/CoWoS 供应链墙（AI 占 EUV >25–35%）",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.04,
+            "E2_2033_2045": 0.02,
+            "E3_2046_2077": 0.0
+          },
+          "transition_effects": {
+            "E>L": 0.4,
+            "L>S": 0.1
+          },
+          "source_ref": "D1 瓶颈 I (2029–2031)"
+        },
+        {
+          "id": "TR05_rsi_ignition",
+          "description": "RSI 点火：METR 倍增 <3 月 且 研发加速 >3×",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.045,
+            "E2_2033_2045": 0.025,
+            "E3_2046_2077": 0.01
+          },
+          "transition_effects": {
+            "L>E": 0.85,
+            "S>E": 0.15
+          },
+          "source_ref": "D1 m_rd_accel 1.9×, METR 3.6 月, γ_RSI [2,7]"
+        },
+        {
+          "id": "TR06_paradigm_breakthrough",
+          "description": "后 CMOS/新算法范式（光子 MAC P50 2036, M3D 2039, 可逆 2052）",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.03,
+            "E2_2033_2045": 0.04,
+            "E3_2046_2077": 0.02
+          },
+          "transition_effects": {
+            "S>L": 0.8,
+            "L>E": 0.2
+          },
+          "source_ref": "D1 t_photonic/t_m3d/t_reversible"
+        },
+        {
+          "id": "TR07_compute_nationalization",
+          "description": "前沿算力国有化/征用 ≥50%",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.01,
+            "E2_2033_2045": 0.01,
+            "E3_2046_2077": 0.008
+          },
+          "transition_effects": {
+            "E>L": 0.3
+          },
+          "source_ref": "D5 H11 P50 1%/yr"
+        },
+        {
+          "id": "TR08_great_power_war",
+          "description": "大国直接动能冲突（≥1000 战斗死亡）",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.017,
+            "E2_2033_2045": 0.015,
+            "E3_2046_2077": 0.012
+          },
+          "transition_effects": {
+            "E>L": 0.25,
+            "L>S": 0.2,
+            "E>S": 0.1
+          },
+          "source_ref": "D5 H01 P50 1.7%/yr"
+        },
+        {
+          "id": "TR09_em_breakthrough",
+          "description": "全脑仿真/可复制劳动突破",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.002,
+            "E2_2033_2045": 0.006,
+            "E3_2046_2077": 0.01
+          },
+          "transition_effects": {
+            "L>E": 0.9,
+            "S>E": 0.5
+          },
+          "source_ref": "D3 §4.3 (0.002 L / 0.01 E)"
+        },
+        {
+          "id": "TR10_physical_saturation",
+          "description": "指数模态撞物理饱和（散热/矿产/兰道尔墙）",
+          "annual_hazard_by_epoch": {
+            "E1_2027_2032": 0.0,
+            "E2_2033_2045": 0.01,
+            "E3_2046_2077": 0.03
+          },
+          "transition_effects": {
+            "E>L": 0.5
+          },
+          "source_ref": "D2 §5 R_E 2045–2060 三重物理墙"
+        }
+      ],
+      "matrices_rows_from_SLE_to_SLE": {
+        "E1_2027_2032": [
+          [
+            0.96825,
+            0.024,
+            0.00775
+          ],
+          [
+            0.0534,
+            0.90055,
+            0.04605
+          ],
+          [
+            0.00845,
+            0.066,
+            0.92555
+          ]
+        ],
+        "E2_2033_2045": [
+          [
+            0.96125,
+            0.032,
+            0.00675
+          ],
+          [
+            0.0205,
+            0.94485,
+            0.03465
+          ],
+          [
+            0.006,
+            0.03925,
+            0.95475
+          ]
+        ],
+        "E3_2046_2077": [
+          [
+            0.9775,
+            0.016,
+            0.0065
+          ],
+          [
+            0.0122,
+            0.9663,
+            0.0215
+          ],
+          [
+            0.004,
+            0.0328,
+            0.9632
+          ]
+        ]
+      },
+      "marginal_regime_occupancy": {
+        "2032": {
+          "S": 0.3394,
+          "L": 0.3676,
+          "E": 0.293
+        },
+        "2035": {
+          "S": 0.3284,
+          "L": 0.3733,
+          "E": 0.2982
+        },
+        "2045": {
+          "S": 0.3022,
+          "L": 0.3849,
+          "E": 0.3129
+        },
+        "2050": {
+          "S": 0.2984,
+          "L": 0.3943,
+          "E": 0.3073
+        },
+        "2060": {
+          "S": 0.2928,
+          "L": 0.4064,
+          "E": 0.3008
+        },
+        "2077": {
+          "S": 0.2876,
+          "L": 0.4158,
+          "E": 0.2966
+        }
+      },
+      "time_averaged_occupancy_2027_2077": {
+        "S": 0.3006,
+        "L": 0.3978,
+        "E": 0.3017
+      },
+      "epoch_stationary_distributions": {
+        "E1_2027_2032": {
+          "S": 0.5112,
+          "L": 0.2692,
+          "E": 0.2197
+        },
+        "E2_2033_2045": {
+          "S": 0.2623,
+          "L": 0.3956,
+          "E": 0.3421
+        },
+        "E3_2046_2077": {
+          "S": 0.2816,
+          "L": 0.4221,
+          "E": 0.2963
+        }
+      },
+      "observable_switch_signals": {
+        "to_E": [
+          "METR H50 倍增 <3 月 持续 4 个季度",
+          "AI 研发加速 m_rd >3×",
+          "美国 TFP >2.5%/yr 连续 3 年",
+          "g_world_peak5y >6%"
+        ],
+        "to_S": [
+          "前沿训练算力增速 <2×/yr 持续 2 年",
+          "AI capex 回撤 ≥40%",
+          "数据墙触发且合成数据坍塌率 >0.8",
+          "台海供应中断"
+        ],
+        "to_L_from_E": [
+          "EUV/HBM 份额红线 >30%",
+          "单体集群倍增周期 >18 月（电网墙）",
+          "国有化/算力条约"
+        ]
+      }
+    }
+  },
+  "reconciliations": {
+    "RC01_compute_stock": {
+      "issue": "D1 累计出货 31.6M（2026H1，厂商口径）/ 年底 45.5M（D1 表）vs D5 目的国归属 27.4M（2026H1，进口口径）",
+      "resolution": {
+        "shipped_cum_2026H1_M": 31.6,
+        "dest_attributed_2026H1_M": 27.4,
+        "attribution_coverage": 0.8671,
+        "unattributed_gap_M": 4.2,
+        "gap_explanation": "在途/渠道库存、TPU 与 Trainium 自用口径差、无法归属的走私与第三国转运、中国国产芯片计入差异（Huawei 1.12M）",
+        "shipped_cum_2026end_M": [
+          45.0,
+          46.5,
+          48.0
+        ],
+        "H2_2026_shipments_M": 14.9,
+        "inservice_2026end_M": [
+          42.0,
+          44.0,
+          46.0
+        ],
+        "retired_or_idle_M": 2.5,
+        "primary_definition": "C12 在役有效算力（2026-12-31，H100e FP8 等效）",
+        "dual_attribution": {
+          "physical_location_US_share": "G03 = (31.6·0.72 + 14.9·0.78)/46.5 ≈ 0.739",
+          "physical_location_CN_share": "G04 ≈ 0.097（累计 10%，H2 流量 ~9%）",
+          "ownership_US_hyperscalers_share": "C20 = 0.71（含海外数据中心）",
+          "ownership_CN_customers_share": "G05 = 0.05"
+        },
+        "note": "D1 参数表 45.5M [42,49] 实为累计出货与在役混合口径；本库以 C11（出货）与 C12（在役）拆分取代。"
+      }
+    },
+    "RC02_labor_share": {
+      "issue": "D3/D7 美国劳动份额与全球口径",
+      "resolution": {
+        "US_BLS_nonfarm_business_2026Q2": 0.528,
+        "US_BLS_peak": "1960Q4 66.2%（D3）；D7 表述 ~65% 为近似，统一用 66.2%",
+        "US_national_income_based": "50% → 44%（D7，国民总值口径，不与 BLS 混用）",
+        "global_ILO_2024": 0.524,
+        "global_2026_nowcast": 0.52,
+        "slope_pp_per_yr": {
+          "1980-2026": -0.23,
+          "2000-2026": -0.39,
+          "2024Q4-2026Q2": -1.33
+        },
+        "rule": "MC 劳动份额状态变量 s_L 一律指 BLS 非农企业口径（美国）与 ILO 口径（全球）"
+      }
+    },
+    "RC03_sovereign_debt": {
+      "issue": "美国 124.6%–126.8% vs 100.6%；中国 104.4% vs ~135%",
+      "resolution": {
+        "US_general_government_gross_IMF": 1.268,
+        "US_federal_total_incl_intragov": 1.2458,
+        "US_federal_held_by_public_CBO": 1.006,
+        "rule_US": "债务动力学 ḋ=(r−g)d−pb 与 SFD 使用公众持有 1.006；跨国比较使用 IMF GG 1.268；1.246 仅作 Treasury 名义上限参照",
+        "SFD_2026": "0.835 = 1.006×0.83（Pew）；用总债 1.246 则 1.034（D7 P80 端）",
+        "China_WEO": 1.044,
+        "China_augmented": 1.35,
+        "rule_China": "MC 主口径用增广 1.35（含 LGFV，经济实质），WEO 1.044 作下界；年份对齐为 D3 推断，标记待核"
+      }
+    },
+    "RC04_fertility": {
+      "issue": "全球 TFR 2.23 vs D6 世俗 1.18 vs D6 模型 TFR_S=1.22",
+      "resolution": {
+        "global_TFR_2026": 2.23,
+        "post_transition_secular_urban_TFR": 1.18,
+        "D6_model_TFR_S_used_in_Leslie": 1.22,
+        "rule": "1.18 为后转型世俗都市核心人口（非全球）的有效 TFR 先验 P50；D6 表 3.3B 的 1.22 情景与之差 0.04，青年份额结果对该差异不敏感（<1.5pp）",
+        "share_doubling_time_yr": 13.7,
+        "amish_absolute_doubling_yr": 20.7,
+        "D6_steady_state_share_pF*": 0.761
+      }
+    },
+    "RC05_energy_compute": {
+      "issue": "D2 数据中心 485 TWh（全部 DC，2025）vs D5 AI DC 容量 ~30 GW（2025 末）vs D1 44M H100e",
+      "resolution": {
+        "all_DC_avg_power_2025_GW": 55.4,
+        "AI_capacity_end2025_GW": 30,
+        "AI_capacity_end2026_GW": [
+          32,
+          40,
+          55
+        ],
+        "kW_per_H100e_all_in": [
+          0.7,
+          0.9,
+          1.25
+        ],
+        "note": "H100e 为性能等效；Blackwell/Rubin 每 H100e 功耗低于 H100 原生 ~1.4 kW all-in"
+      }
+    },
+    "RC06_war_hazards": {
+      "issue": "D5 H01 1.7%/yr（51 年累计 ~58%）与 D7 P7-15 全面霸权热战 20%/50 年表面冲突",
+      "resolution": {
+        "D5_H01_threshold": "≥1000 战斗死亡的直接动能冲突（含有限冲突），对应 D7 P7-16 hybrid/limited（P50 60%）",
+        "D7_P7_15_threshold": "全面霸权热战",
+        "H01_cum_51y_const_P50": 0.583,
+        "full_war_hazard_from_D7": [
+          0.0021,
+          0.00445,
+          0.00858
+        ],
+        "rule": "G22 驱动有限冲突事件；G23 驱动全面热战与模态崩溃；二者不得同时计入同一冲击"
+      }
+    },
+    "RC07_regime_priors": {
+      "issue": "D1 (0.20/0.45/0.35) vs D3 (0.30/0.45/0.25)",
+      "resolution": "对数意见池（等权），见 regime_model"
+    }
+  },
+  "correlations": [
+    {
+      "a": "C31_g_eff_compute_2027_2032",
+      "b": "B22_stevenson_doubling",
+      "rho": -0.7,
+      "src": "D4 Corr(AI_Compute_Growth,1/τ2)=+0.70"
+    },
+    {
+      "a": "C31_g_eff_compute_2027_2032",
+      "b": "B16_year_lev_high_income",
+      "rho": -0.65,
+      "src": "D4 Corr(compute, -α̇/α)=+0.65"
+    },
+    {
+      "a": "M16_theta_2050",
+      "b": "B06_tfr_global_2050",
+      "rho": -0.35,
+      "src": "D4 Corr(TFR_nat, Automation)=-0.35"
+    },
+    {
+      "a": "B17_year_human_ivg_clinical",
+      "b": "B07_tfr_global_2077",
+      "rho": -0.4,
+      "src": "D4 Corr(IVG,TFR_eff)=+0.40 (earlier IVG→higher TFR)"
+    },
+    {
+      "a": "M16_theta_2050",
+      "b": "M11_sL_us_2050",
+      "rho": -0.8,
+      "src": "D3 T1 (E)"
+    },
+    {
+      "a": "M11_sL_us_2050",
+      "b": "M34_debt_us_gg_2050",
+      "rho": -0.3,
+      "src": "D5 §5.1 ∂τ/∂s_L≈0.5×labor tax share (E)"
+    },
+    {
+      "a": "G24_haz_taiwan_blockade_invasion",
+      "b": "G22_haz_great_power_kinetic",
+      "rho": 0.6,
+      "src": "D5 H01 derivation (common shock)"
+    },
+    {
+      "a": "G18_ai_ooda_multiplier",
+      "b": "G25_haz_nuclear_use",
+      "rho": 0.5,
+      "src": "D5 §4.4 (E)"
+    },
+    {
+      "a": "S07_consensus_cost_mult_2026",
+      "b": "S31_haz_epistemic_gridlock",
+      "rho": 0.6,
+      "src": "D6 §1.3 (E)"
+    },
+    {
+      "a": "S16_kappa_ai_marriage_subst",
+      "b": "S17_tfr_secular_post_transition",
+      "rho": -0.45,
+      "src": "D6 §3.2 (E)"
+    },
+    {
+      "a": "H14_sfd_us_2026",
+      "b": "H18_p_exit_C_collapse_war",
+      "rho": 0.35,
+      "src": "D7 §5.3 exit C covariate (E)"
+    },
+    {
+      "a": "E06_dc_electricity_2030",
+      "b": "C31_g_eff_compute_2027_2032",
+      "rho": 0.55,
+      "src": "D2/D1 (E)"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "C01_train_compute_frontier_2026",
+      "domain": "D1",
+      "name": "2026 年底前沿单次训练算力",
+      "unit": "FLOP",
+      "baseline_2026": 6e+26,
+      "p20": 3.5e+26,
+      "p50": 5.2e+26,
+      "p80": 8.5e+26,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 §6 C_train_2026; Epoch AI Notable Models (Nov 2026)",
+      "evidence": "A"
+    },
+    {
+      "id": "C02_g_train_compute_hist",
+      "domain": "D1",
+      "name": "前沿训练算力年增长倍率（2020–2026）",
+      "unit": "x/yr",
+      "baseline_2026": 5.0,
+      "p20": 4.45,
+      "p50": 5.0,
+      "p80": 5.55,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 g_C_train; Epoch AI",
+      "evidence": "A"
+    },
+    {
+      "id": "C03_g_train_cost_hist",
+      "domain": "D1",
+      "name": "前沿训练成本年增长倍率",
+      "unit": "x/yr",
+      "baseline_2026": 3.5,
+      "p20": 3.1,
+      "p50": 3.48,
+      "p80": 3.9,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 g_cost_train",
+      "evidence": "A"
+    },
+    {
+      "id": "C04_infer_price_decline_qtr",
+      "domain": "D1",
+      "name": "固定能力推理价格季度降幅",
+      "unit": "fraction/quarter",
+      "baseline_2026": 0.47,
+      "p20": 0.41,
+      "p50": 0.47,
+      "p80": 0.52,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 d_inference_price; ~13x/yr",
+      "evidence": "A"
+    },
+    {
+      "id": "C05_algo_halving_hist",
+      "domain": "D1",
+      "name": "预训练算法有效算力半衰期",
+      "unit": "months",
+      "baseline_2026": 8.4,
+      "p20": 6.3,
+      "p50": 8.4,
+      "p80": 10.8,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 t_half_algo_hist; Epoch",
+      "evidence": "A"
+    },
+    {
+      "id": "C06_metr_doubling_2026",
+      "domain": "D1",
+      "name": "METR 自主时间跨度 H50 倍增周期（2026Q4）",
+      "unit": "months",
+      "baseline_2026": 3.6,
+      "p20": 3.2,
+      "p50": 3.6,
+      "p80": 5.2,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 t_double_metr_2026; METR TH1.1+TH2",
+      "evidence": "A"
+    },
+    {
+      "id": "C07_metr_h50_2026",
+      "domain": "D1",
+      "name": "前沿 H50 自主任务时长（可验证域）",
+      "unit": "hours",
+      "baseline_2026": 27,
+      "p20": 20,
+      "p50": 27,
+      "p80": 35,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 H50_frontier_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "C08_rd_accel_2026",
+      "domain": "D1",
+      "name": "AI 辅助研发能力进步加速倍率",
+      "unit": "x",
+      "baseline_2026": 1.9,
+      "p20": 1.55,
+      "p50": 1.9,
+      "p80": 2.35,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 m_rd_accel_2026; METR×Anthropic audit",
+      "evidence": "A"
+    },
+    {
+      "id": "C09_h100e_shipped_cum_2026H1",
+      "domain": "D1",
+      "name": "累计出货 H100e（2022-01 至 2026-06，厂商口径）",
+      "unit": "M H100e",
+      "baseline_2026": 31.6,
+      "p20": 30.0,
+      "p50": 31.6,
+      "p80": 33.2,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 §1.5 (Epoch AI Chip Sales 2026-12-02)",
+      "evidence": "A",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "C10_h100e_dest_attributed_2026H1",
+      "domain": "D5",
+      "name": "按目的国归属的到货 H100e（同期，进口口径）",
+      "unit": "M H100e",
+      "baseline_2026": 27.4,
+      "p20": 26.0,
+      "p50": 27.4,
+      "p80": 28.8,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.2 (Epoch AI Chip Imports 2026-10-27)",
+      "evidence": "A",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "C11_h100e_shipped_cum_2026end",
+      "domain": "X",
+      "name": "2026 年底累计出货 H100e（统一口径）",
+      "unit": "M H100e",
+      "baseline_2026": 46.5,
+      "p20": 45.0,
+      "p50": 46.5,
+      "p80": 48.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 §1.5 text 45–48M",
+      "evidence": "D",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "C12_h100e_inservice_2026end",
+      "domain": "X",
+      "name": "2026 年底在役有效算力（扣除退役，统一主口径）",
+      "unit": "M H100e",
+      "baseline_2026": 44.0,
+      "p20": 42.0,
+      "p50": 44.0,
+      "p80": 46.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 §1.5 text 42–46M; D1 table 45.5 [42,49] superseded",
+      "evidence": "D",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "C13_g_h100e_shipments",
+      "domain": "D1",
+      "name": "季度新增 AI 算力年增长倍率",
+      "unit": "x/yr",
+      "baseline_2026": 2.5,
+      "p20": 2.38,
+      "p50": 2.5,
+      "p80": 2.62,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 g_h100e_ship",
+      "evidence": "A"
+    },
+    {
+      "id": "C14_g_hw_perf_per_dollar",
+      "domain": "D1",
+      "name": "硬件 FLOP/$ 年增长倍率",
+      "unit": "x/yr",
+      "baseline_2026": 1.49,
+      "p20": 1.38,
+      "p50": 1.49,
+      "p80": 1.6,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 g_hw_perf_dollar",
+      "evidence": "A"
+    },
+    {
+      "id": "C15_g_hw_flop_per_watt",
+      "domain": "D1",
+      "name": "硬件 FLOP/W 年增长倍率",
+      "unit": "x/yr",
+      "baseline_2026": 1.34,
+      "p20": 1.28,
+      "p50": 1.34,
+      "p80": 1.4,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 g_hw_flop_watt",
+      "evidence": "A"
+    },
+    {
+      "id": "C16_g_mem_bandwidth",
+      "domain": "D1",
+      "name": "GPU 内存带宽年增长倍率（内存墙）",
+      "unit": "x/yr",
+      "baseline_2026": 1.28,
+      "p20": 1.24,
+      "p50": 1.28,
+      "p80": 1.32,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 g_hw_mem_bw",
+      "evidence": "A"
+    },
+    {
+      "id": "C17_eta_rubin_fp8",
+      "domain": "D1",
+      "name": "Rubin FP8 系统能效",
+      "unit": "TFLOP/J",
+      "baseline_2026": 6.74,
+      "p20": 5.5,
+      "p50": 6.74,
+      "p80": 7.8,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 eta_e_rubin_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "C18_dc_capex_per_gw",
+      "domain": "D1",
+      "name": "1 GW AI 数据中心 CapEx",
+      "unit": "USD B/GW",
+      "baseline_2026": 38,
+      "p20": 33,
+      "p50": 38,
+      "p80": 43,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 dc_capex_per_gw",
+      "evidence": "A"
+    },
+    {
+      "id": "C19_dc_build_time_1gw",
+      "domain": "D1",
+      "name": "1 GW AI 数据中心建设工期",
+      "unit": "years",
+      "baseline_2026": 2.1,
+      "p20": 1.5,
+      "p50": 2.1,
+      "p80": 2.9,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 dc_build_time",
+      "evidence": "A"
+    },
+    {
+      "id": "C20_hyperscaler_compute_share",
+      "domain": "D1",
+      "name": "五大超大规模云持有全球 AI 算力份额",
+      "unit": "fraction",
+      "baseline_2026": 0.71,
+      "p20": 0.68,
+      "p50": 0.71,
+      "p80": 0.75,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 share_hyperscaler; D5 G05 >70%",
+      "evidence": "A"
+    },
+    {
+      "id": "C21_euv_lowna_units_2027",
+      "domain": "D1",
+      "name": "ASML 2027 Low-NA EUV 交付台数",
+      "unit": "units/yr",
+      "baseline_2026": 85,
+      "p20": 80,
+      "p50": 85,
+      "p80": 91,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 asml_euv_lowna_2027",
+      "evidence": "A"
+    },
+    {
+      "id": "C22_euv_highna_units_2028",
+      "domain": "D1",
+      "name": "ASML 2028 High-NA EUV 交付台数",
+      "unit": "units/yr",
+      "baseline_2026": 18,
+      "p20": 14,
+      "p50": 18,
+      "p80": 21,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 asml_euv_highna_2028",
+      "evidence": "A"
+    },
+    {
+      "id": "C23_ai_share_euv_2026",
+      "domain": "D1",
+      "name": "AI 芯片占全球 EUV 曝光产能（2026）",
+      "unit": "fraction",
+      "baseline_2026": 0.075,
+      "p20": 0.064,
+      "p50": 0.075,
+      "p80": 0.086,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 ai_euv_share_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "C24_ai_euv_share_redline_year",
+      "domain": "X",
+      "name": "AI 占 EUV 产能突破 30% 年份（需求 1.7× vs 产能 1.25×）",
+      "unit": "year",
+      "baseline_2026": 2031.0,
+      "p20": 2029.5,
+      "p50": 2031.0,
+      "p80": 2032.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived: ln(30/7.5)/ln(1.7/1.25)=4.5y; D1 says 2029–2031",
+      "evidence": "D"
+    },
+    {
+      "id": "C25_hbm_dram_wafer_share_2027",
+      "domain": "D1",
+      "name": "HBM 占三大厂 DRAM 晶圆比例（2027）",
+      "unit": "fraction",
+      "baseline_2026": 0.22,
+      "p20": 0.26,
+      "p50": 0.3,
+      "p80": 0.34,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 hbm_dram_wafer_2027",
+      "evidence": "A",
+      "note": "baseline_2026=0.22 (2026 年底)"
+    },
+    {
+      "id": "C26_human_text_stock",
+      "domain": "D1",
+      "name": "公开人类有效文本存量",
+      "unit": "T tokens",
+      "baseline_2026": 300,
+      "p20": 180,
+      "p50": 300,
+      "p80": 550,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 D_pub_human_stock (90% CI 100–1000T)",
+      "evidence": "A"
+    },
+    {
+      "id": "C27_data_wall_year",
+      "domain": "D1",
+      "name": "公开人类文本耗尽中位年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2027.0,
+      "p50": 2028.0,
+      "p80": 2030.2,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 t_data_wall_exhaust",
+      "evidence": "A"
+    },
+    {
+      "id": "C28_cmos_irreversible_ceiling",
+      "domain": "D1",
+      "name": "不可逆硅基 CMOS 系统能效天花板",
+      "unit": "FLOP/J",
+      "baseline_2026": null,
+      "p20": 1000000000000000.0,
+      "p50": 2500000000000000.0,
+      "p80": 8000000000000000.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 eta_cmos_irrev_max (10^15–10^16)",
+      "evidence": "A"
+    },
+    {
+      "id": "C29_cmos_wall_year",
+      "domain": "X",
+      "name": "撞 CMOS 能效墙年份（自 Rubin 6.74e12，按 1.34×/yr）",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2043.0,
+      "p50": 2047.0,
+      "p80": 2051.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived ln(2.5e15/6.74e12)/ln1.34=20.1y; D1 states 2043–2051",
+      "evidence": "D"
+    },
+    {
+      "id": "C30_chip_heat_flux_max",
+      "domain": "D1",
+      "name": "3D 堆叠芯片内微流道散热上限",
+      "unit": "W/cm2",
+      "baseline_2026": 600,
+      "p20": 450,
+      "p50": 600,
+      "p80": 900,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 q_flux_cooling_max (500–1000)",
+      "evidence": "A"
+    },
+    {
+      "id": "C31_g_eff_compute_2027_2032",
+      "domain": "D1",
+      "name": "有效算力年增长倍率（硬件×算法），2027–2032 均值",
+      "unit": "x/yr",
+      "baseline_2026": 15.0,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 2.225,
+      "p50": 3.519,
+      "p80": 7.679,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.4,
+          1.9,
+          2.6
+        ],
+        "L": [
+          2.8,
+          3.5,
+          4.4
+        ],
+        "E": [
+          5.0,
+          12.0,
+          40.0
+        ],
+        "note": "S: 2029 前延续后平台(合成); L: D1 g_eff_lin_2027_2032; E: 物理 1.8×·算法倍增 2–4 月(合成)"
+      },
+      "source_ref": "D1 §5 regime table",
+      "evidence": "E"
+    },
+    {
+      "id": "C32_g_eff_compute_2033_2045",
+      "domain": "D1",
+      "name": "有效算力年增长倍率，2033–2045 均值",
+      "unit": "x/yr",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.165,
+      "p50": 1.75,
+      "p80": 2.719,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.08,
+          1.12,
+          1.18
+        ],
+        "L": [
+          1.55,
+          1.78,
+          2.1
+        ],
+        "E": [
+          2.0,
+          3.5,
+          8.0
+        ],
+        "note": "E: 算法天花板 3.2–5.8 OOM 后转物理受限(合成)"
+      },
+      "source_ref": "D1 g_eff_long / g_eff_lin_2033_2045",
+      "evidence": "E"
+    },
+    {
+      "id": "C33_g_eff_compute_2046_2077",
+      "domain": "D1",
+      "name": "有效算力年增长倍率，2046–2077 均值",
+      "unit": "x/yr",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.12,
+      "p50": 1.229,
+      "p80": 1.493,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.08,
+          1.12,
+          1.18
+        ],
+        "L": [
+          1.15,
+          1.23,
+          1.35
+        ],
+        "E": [
+          1.3,
+          1.6,
+          2.2
+        ]
+      },
+      "source_ref": "D1 g_eff_lin_2046_2077; E 合成(可逆计算 P50 2052)",
+      "evidence": "E"
+    },
+    {
+      "id": "C34_algo_ceiling_oom",
+      "domain": "D1",
+      "name": "算法效率渐近上限（相对 2026）",
+      "unit": "OOM",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.187,
+      "p50": 2.247,
+      "p80": 3.968,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.7,
+          1.08,
+          1.48
+        ],
+        "L": [
+          1.5,
+          2.2,
+          3.0
+        ],
+        "E": [
+          3.2,
+          4.4,
+          5.8
+        ],
+        "note": "S: log10(5–30×); E: D1 A_max_RE"
+      },
+      "source_ref": "D1 A_max_RS / A_max_RE",
+      "evidence": "E"
+    },
+    {
+      "id": "C35_rs_wall_year",
+      "domain": "D1",
+      "name": "停滞模态触墙年份（条件于 R_S）",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2027.8,
+      "p50": 2029.3,
+      "p80": 2031.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "conditional_on_regime",
+        "regime": "S"
+      },
+      "source_ref": "D1 t_wall_RS",
+      "evidence": "A"
+    },
+    {
+      "id": "C36_gamma_rsi",
+      "domain": "D1",
+      "name": "RSI 放大系数（条件于 R_E）",
+      "unit": "x",
+      "baseline_2026": null,
+      "p20": 2.0,
+      "p50": 3.5,
+      "p80": 7.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "conditional_on_regime",
+        "regime": "E"
+      },
+      "source_ref": "D1 gamma_RSI [2,7]",
+      "evidence": "B"
+    },
+    {
+      "id": "C37_rl_fishing_out_phi",
+      "domain": "D1",
+      "name": "RL/推理扩展的 fishing-out 指数 φ",
+      "unit": "dimensionless",
+      "baseline_2026": 0.55,
+      "p20": 0.35,
+      "p50": 0.55,
+      "p80": 0.75,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D1 phi_RL",
+      "evidence": "B"
+    },
+    {
+      "id": "C38_year_photonic_mac",
+      "domain": "D1",
+      "name": "CPO/光矩阵计算规模化年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2032.5,
+      "p50": 2036.0,
+      "p80": 2041.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "additive_shift",
+        "S": 3,
+        "L": 0,
+        "E": -2,
+        "note": "年份平移"
+      },
+      "source_ref": "D1 t_photonic_mac",
+      "evidence": "A"
+    },
+    {
+      "id": "C39_year_m3d_cfet",
+      "domain": "D1",
+      "name": "10+ 层 M3D/CFET 量产年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2035.0,
+      "p50": 2039.0,
+      "p80": 2045.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "additive_shift",
+        "S": 3,
+        "L": 0,
+        "E": -2
+      },
+      "source_ref": "D1 t_m3d_cfet",
+      "evidence": "A"
+    },
+    {
+      "id": "C40_year_reversible_compute",
+      "domain": "D1",
+      "name": "绝热可逆计算商用年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2043.0,
+      "p50": 2052.0,
+      "p80": 2064.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "additive_shift",
+        "S": 8,
+        "L": 0,
+        "E": -6
+      },
+      "source_ref": "D1 t_reversible",
+      "evidence": "A"
+    },
+    {
+      "id": "E01_primary_energy_2025",
+      "domain": "D2",
+      "name": "全球一次能源连续功率（2025）",
+      "unit": "TW",
+      "baseline_2026": 19.01,
+      "p20": 18.8,
+      "p50": 19.0,
+      "p80": 19.8,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 EN_PRIM_2025; EI 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E02_elec_generation_2025",
+      "domain": "D2",
+      "name": "全球发电量（2025）",
+      "unit": "TWh/yr",
+      "baseline_2026": 32202,
+      "p20": 31800,
+      "p50": 32202,
+      "p80": 32600,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 EN_ELEC_GEN_2025; Ember/EI 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E03_capacity_total_2025",
+      "domain": "D2",
+      "name": "全球总装机（2025，自 IRENA 反推）",
+      "unit": "GW",
+      "baseline_2026": 10508,
+      "p20": 10200,
+      "p50": 10508,
+      "p80": 10800,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 EN_CAP_TOT_2025",
+      "evidence": "D"
+    },
+    {
+      "id": "E04_solar_additions_2025",
+      "domain": "D2",
+      "name": "全球新增光伏装机（2025）",
+      "unit": "GW/yr",
+      "baseline_2026": 647,
+      "p20": 593,
+      "p50": 647,
+      "p80": 706,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 EN_SOLAR_ADD_2025",
+      "evidence": "A"
+    },
+    {
+      "id": "E05_dc_electricity_2025",
+      "domain": "D2",
+      "name": "全球数据中心耗电（2025，IEA 口径）",
+      "unit": "TWh/yr",
+      "baseline_2026": 485,
+      "p20": 450,
+      "p50": 485,
+      "p80": 560,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 DC_ELEC_2025; IEA Key Qs 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E06_dc_electricity_2030",
+      "domain": "D2",
+      "name": "全球数据中心耗电（2030）",
+      "unit": "TWh/yr",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 766.162,
+      "p50": 960.71,
+      "p80": 1194.8,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          640,
+          700,
+          800
+        ],
+        "L": [
+          850,
+          950,
+          1050
+        ],
+        "E": [
+          1100,
+          1260,
+          1500
+        ],
+        "note": "IEA Headwinds/High-Eff → S; Base → L; Lift-Off → E"
+      },
+      "source_ref": "D2 DC_ELEC_2030; IEA Energy & AI 2025",
+      "evidence": "A"
+    },
+    {
+      "id": "E07_dc_share_global_elec_2050",
+      "domain": "D2",
+      "name": "数据中心占全球用电（2050）",
+      "unit": "fraction",
+      "baseline_2026": 0.017,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.03958,
+      "p50": 0.1087,
+      "p80": 0.2218,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.02,
+          0.03,
+          0.04
+        ],
+        "L": [
+          0.08,
+          0.11,
+          0.15
+        ],
+        "E": [
+          0.15,
+          0.28,
+          0.5
+        ]
+      },
+      "source_ref": "D2 §5 (R_L 8–15%); S/E 合成",
+      "evidence": "E"
+    },
+    {
+      "id": "E08_ai_dc_power_2026end",
+      "domain": "X",
+      "name": "2026 年底 AI 加速器在役设施功率（自 44M H100e 推算）",
+      "unit": "GW",
+      "baseline_2026": 40,
+      "p20": 32,
+      "p50": 40,
+      "p80": 55,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived: 44M H100e × 0.7–1.25 kW all-in; D5 ~30 GW end-2025",
+      "evidence": "D",
+      "reconciliation": "RC05"
+    },
+    {
+      "id": "E09_cluster_power_doubling",
+      "domain": "D2",
+      "name": "单体前沿集群 IT 功率倍增周期",
+      "unit": "months",
+      "baseline_2026": 10,
+      "p20": 9,
+      "p50": 10,
+      "p80": 16,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 DC_CLUSTER_DOUBLING; Epoch 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E10_largest_cluster_2026",
+      "domain": "D2",
+      "name": "最大单体 AI 集群 IT 功率（2026-12）",
+      "unit": "MW",
+      "baseline_2026": 1246,
+      "p20": 1037,
+      "p50": 1246,
+      "p80": 1300,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 §1.4 Colossus 2",
+      "evidence": "A"
+    },
+    {
+      "id": "E11_grid_queue_us",
+      "domain": "D2",
+      "name": "美国并网排队中位周期",
+      "unit": "months",
+      "baseline_2026": 60.8,
+      "p20": 42,
+      "p50": 60.8,
+      "p80": 78,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 GRID_QUEUE_US; LBNL 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E12_lpt_lead_time",
+      "domain": "D2",
+      "name": "大型电力变压器交付周期",
+      "unit": "weeks",
+      "baseline_2026": 128,
+      "p20": 96,
+      "p50": 128,
+      "p80": 208,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 GRID_LPT_LEAD",
+      "evidence": "A"
+    },
+    {
+      "id": "E13_grid_deadzone_doublings",
+      "domain": "X",
+      "name": "物理死区比：并网排队期内前沿集群倍增次数",
+      "unit": "doublings",
+      "baseline_2026": 6.08,
+      "p20": 4.0,
+      "p50": 6.08,
+      "p80": 7.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived 60.8/10; tension T2",
+      "evidence": "D"
+    },
+    {
+      "id": "E14_lcoe_solar_2026",
+      "domain": "D2",
+      "name": "美国无补贴光伏 LCOE",
+      "unit": "USD/MWh",
+      "baseline_2026": 69,
+      "p20": 45,
+      "p50": 69,
+      "p80": 92,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 LCOE_SOLAR_2026; Lazard v19",
+      "evidence": "A"
+    },
+    {
+      "id": "E15_lcoe_ccgt_2026",
+      "domain": "D2",
+      "name": "美国新建气电 LCOE",
+      "unit": "USD/MWh",
+      "baseline_2026": 90,
+      "p20": 62,
+      "p50": 90,
+      "p80": 118,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 LCOE_CCGT_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E16_lcoe_nuclear_2026",
+      "domain": "D2",
+      "name": "美国新建核电 LCOE",
+      "unit": "USD/MWh",
+      "baseline_2026": 215,
+      "p20": 175,
+      "p50": 215,
+      "p80": 255,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 LCOE_NUC_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E17_lr_pv_module",
+      "domain": "D2",
+      "name": "光伏组件学习率",
+      "unit": "fraction/doubling",
+      "baseline_2026": 0.22,
+      "p20": 0.19,
+      "p50": 0.22,
+      "p80": 0.25,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 LR_PV_MODULE",
+      "evidence": "A"
+    },
+    {
+      "id": "E18_lr_bess_pack",
+      "domain": "D2",
+      "name": "锂电储能包学习率",
+      "unit": "fraction/doubling",
+      "baseline_2026": 0.185,
+      "p20": 0.15,
+      "p50": 0.185,
+      "p80": 0.22,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 LR_BESS_PACK",
+      "evidence": "A"
+    },
+    {
+      "id": "E19_bess_pack_price_2026",
+      "domain": "D2",
+      "name": "电池包均价（2026）",
+      "unit": "USD/kWh",
+      "baseline_2026": 117,
+      "p20": 89,
+      "p50": 117,
+      "p80": 145,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 BESS_PACK_2026; BNEF",
+      "evidence": "A"
+    },
+    {
+      "id": "E20_smr_capex_foak",
+      "domain": "D2",
+      "name": "SMR 首堆单位造价",
+      "unit": "USD/kW",
+      "baseline_2026": 12500,
+      "p20": 8500,
+      "p50": 12500,
+      "p80": 16500,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 SMR_CAPEX_FOAK",
+      "evidence": "A"
+    },
+    {
+      "id": "E21_smr_capex_noak",
+      "domain": "D2",
+      "name": "SMR NOAK 稳态造价",
+      "unit": "USD/kW",
+      "baseline_2026": null,
+      "p20": 3600,
+      "p50": 4800,
+      "p80": 6800,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 SMR_CAPEX_NOAK",
+      "evidence": "A"
+    },
+    {
+      "id": "E22_fusion_first_plant_year",
+      "domain": "D2",
+      "name": "商业聚变首座可竞价电厂年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2038,
+      "p50": 2046,
+      "p80": 2056,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "additive_shift",
+        "S": 6,
+        "L": 0,
+        "E": -4,
+        "note": "S 延后至 2055+（D2 §5）"
+      },
+      "source_ref": "D2 FUSION_YR_FOAK; ITER 2039 D-T",
+      "evidence": "A"
+    },
+    {
+      "id": "E23_gpu_j_per_flop_2026",
+      "domain": "D2",
+      "name": "前沿 GPU 峰值能效（FP4/FP8 全口径）",
+      "unit": "J/FLOP",
+      "baseline_2026": 1.1e-13,
+      "p20": 4.6e-14,
+      "p50": 1.1e-13,
+      "p80": 3.5e-13,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 GPU_J_PER_FLOP_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E24_koomey_doubling",
+      "domain": "D2",
+      "name": "后摩尔硬件能效倍增周期",
+      "unit": "years",
+      "baseline_2026": 2.6,
+      "p20": 1.9,
+      "p50": 2.6,
+      "p80": 3.8,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 KOOMEY_DOUBLING",
+      "evidence": "A"
+    },
+    {
+      "id": "E25_landauer_300K",
+      "domain": "D2",
+      "name": "室温兰道尔极限",
+      "unit": "J/bit",
+      "baseline_2026": 2.871e-21,
+      "p20": 2.871e-21,
+      "p50": 2.871e-21,
+      "p80": 2.871e-21,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 PHYS_KB_T_LN2 (CODATA)",
+      "evidence": "A"
+    },
+    {
+      "id": "E26_landauer_gap_oom",
+      "domain": "D2",
+      "name": "前沿 GPU 距兰道尔极限数量级",
+      "unit": "OOM",
+      "baseline_2026": 7.6,
+      "p20": 7.2,
+      "p50": 7.6,
+      "p80": 8.1,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 §3.2",
+      "evidence": "A"
+    },
+    {
+      "id": "E27_anthropogenic_heat_flux_2026",
+      "domain": "D2",
+      "name": "当前全球人为废热通量",
+      "unit": "W/m2",
+      "baseline_2026": 0.037,
+      "p20": 0.035,
+      "p50": 0.037,
+      "p80": 0.04,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 board seq 8",
+      "evidence": "A"
+    },
+    {
+      "id": "E28_bio_heat_critical_flux",
+      "domain": "D2",
+      "name": "生物圈废热强制外迁临界通量",
+      "unit": "W/m2",
+      "baseline_2026": null,
+      "p20": 0.5,
+      "p50": 1.0,
+      "p80": 2.4,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 BIO_HEAT_CRIT_FLUX",
+      "evidence": "A"
+    },
+    {
+      "id": "E29_bio_heat_critical_power",
+      "domain": "D2",
+      "name": "行星废热临界总功率",
+      "unit": "TW",
+      "baseline_2026": null,
+      "p20": 255,
+      "p50": 510,
+      "p80": 1224,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 BIO_HEAT_CRIT_PW (F×A_earth)",
+      "evidence": "A"
+    },
+    {
+      "id": "E30_launch_cost_2026",
+      "domain": "D2",
+      "name": "商业入轨价（Falcon 9）",
+      "unit": "USD/kg",
+      "baseline_2026": 3364,
+      "p20": 2500,
+      "p50": 3364,
+      "p80": 7000,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 LAUNCH_COST_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E31_launch_cost_2035",
+      "domain": "D2",
+      "name": "Starship 2035 入轨价",
+      "unit": "USD/kg",
+      "baseline_2026": null,
+      "p20": 100,
+      "p50": 250,
+      "p80": 600,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.6,
+        "L": 1.0,
+        "E": 0.7
+      },
+      "source_ref": "D2 LAUNCH_COST_2035",
+      "evidence": "A"
+    },
+    {
+      "id": "E32_odc_specific_mass",
+      "domain": "D2",
+      "name": "轨道数据中心比质量",
+      "unit": "kg/kW",
+      "baseline_2026": 45,
+      "p20": 34,
+      "p50": 45,
+      "p80": 70,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 ODC_SPECIFIC_MASS",
+      "evidence": "A"
+    },
+    {
+      "id": "E33_odc_breakeven_cost",
+      "domain": "D2",
+      "name": "轨道算力盈亏发射+建造成本阈值",
+      "unit": "USD/kg",
+      "baseline_2026": null,
+      "p20": 250,
+      "p50": 550,
+      "p80": 1000,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 ODC_BREAKEVEN_COST",
+      "evidence": "A"
+    },
+    {
+      "id": "E34_industrial_robot_stock_2025",
+      "domain": "D2",
+      "name": "全球工业机器人运行存量",
+      "unit": "units",
+      "baseline_2026": 5079078,
+      "p20": 5000000.0,
+      "p50": 5080000.0,
+      "p80": 5200000.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 ROB_IND_STOCK_2025; IFR 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E35_humanoid_shipments_2026",
+      "domain": "D2",
+      "name": "人形机器人年出货（2026）",
+      "unit": "units/yr",
+      "baseline_2026": 55000,
+      "p20": 45000,
+      "p50": 55000,
+      "p80": 65000,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 ROB_HUM_SHIP_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E36_humanoid_bom_2026",
+      "domain": "D2",
+      "name": "全尺寸人形机 BOM（中/西供应链）",
+      "unit": "USD/unit",
+      "baseline_2026": 46000,
+      "p20": 22000,
+      "p50": 46000,
+      "p80": 131000,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 ROB_HUM_BOM_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "E37_humanoid_stock_2050",
+      "domain": "D2",
+      "name": "人形机器人存量（2050）",
+      "unit": "units",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 17910000.0,
+      "p50": 66560000.0,
+      "p80": 336700000.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          5000000.0,
+          12000000.0,
+          25000000.0
+        ],
+        "L": [
+          30000000.0,
+          60000000.0,
+          120000000.0
+        ],
+        "E": [
+          200000000.0,
+          500000000.0,
+          1500000000.0
+        ],
+        "note": "L: D2 §5 3000万–1.2亿; S/E 合成"
+      },
+      "source_ref": "D2 §5",
+      "evidence": "E"
+    },
+    {
+      "id": "E38_ndfeb_per_humanoid",
+      "domain": "D2",
+      "name": "单台人形机 NdFeB 用量",
+      "unit": "kg/unit",
+      "baseline_2026": 3.5,
+      "p20": 2.0,
+      "p50": 3.5,
+      "p80": 4.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 ROB_NDFEB_UNIT",
+      "evidence": "A"
+    },
+    {
+      "id": "E39_china_sintered_magnet_share",
+      "domain": "D2",
+      "name": "中国烧结永磁体产能份额",
+      "unit": "fraction",
+      "baseline_2026": 0.94,
+      "p20": 0.92,
+      "p50": 0.94,
+      "p80": 0.95,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 exec summary",
+      "evidence": "A"
+    },
+    {
+      "id": "E40_reo_production_2025",
+      "domain": "D2",
+      "name": "全球稀土氧化物产量",
+      "unit": "kt/yr",
+      "baseline_2026": 390,
+      "p20": 375,
+      "p50": 390,
+      "p80": 410,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 MAT_REO_PROD_2025; USGS",
+      "evidence": "A"
+    },
+    {
+      "id": "E41_copper_production_2025",
+      "domain": "D2",
+      "name": "全球铜矿产量",
+      "unit": "Mt/yr",
+      "baseline_2026": 23.0,
+      "p20": 22.5,
+      "p50": 23.0,
+      "p80": 23.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 MAT_CU_PROD_2025; USGS",
+      "evidence": "A"
+    },
+    {
+      "id": "E42_von_neumann_tau_min",
+      "domain": "D2",
+      "name": "机器人自复制倍增周期物理下界",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 1.0,
+      "p50": 1.4,
+      "p80": 2.5,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D2 VON_NEUMANN_TAU",
+      "evidence": "A"
+    },
+    {
+      "id": "M01_gdp_world_ppp_2026",
+      "domain": "D3",
+      "name": "世界 PPP GDP（2026E）",
+      "unit": "USD T (intl)",
+      "baseline_2026": 224.262,
+      "p20": 222.0,
+      "p50": 224.262,
+      "p80": 226.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 IMF WEO Oct-2026",
+      "evidence": "A"
+    },
+    {
+      "id": "M02_gdp_world_nominal_2026",
+      "domain": "D3",
+      "name": "世界名义 GDP（2026E）",
+      "unit": "USD T",
+      "baseline_2026": 128.004,
+      "p20": 126.5,
+      "p50": 128.0,
+      "p80": 129.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 IMF WEO Oct-2026",
+      "evidence": "A"
+    },
+    {
+      "id": "M03_g_world_real_hist",
+      "domain": "D3",
+      "name": "世界实际 GDP 增长 1980–2026 几何均值",
+      "unit": "%/yr",
+      "baseline_2026": 3.34,
+      "p20": 3.0,
+      "p50": 3.34,
+      "p80": 3.7,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.1 F1",
+      "evidence": "A"
+    },
+    {
+      "id": "M04_g_world_real_2027_2077",
+      "domain": "D3",
+      "name": "世界实际 GDP 增长（2027–2077 年化）",
+      "unit": "%/yr",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 2.646,
+      "p50": 3.617,
+      "p80": 6.379,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          2.0,
+          2.6,
+          3.1
+        ],
+        "L": [
+          2.9,
+          3.6,
+          4.6
+        ],
+        "E": [
+          4.5,
+          8.0,
+          20.0
+        ]
+      },
+      "source_ref": "D3 §4.2 g_world_real",
+      "evidence": "E"
+    },
+    {
+      "id": "M05_g_world_peak5y",
+      "domain": "D3",
+      "name": "最高 5 年窗口世界增长",
+      "unit": "%/yr",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 4.081,
+      "p50": 5.531,
+      "p80": 15.697,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          3.5,
+          4.0,
+          4.5
+        ],
+        "L": [
+          4.5,
+          5.5,
+          7.0
+        ],
+        "E": [
+          10,
+          25,
+          60
+        ]
+      },
+      "source_ref": "D3 g_world_peak5y",
+      "evidence": "E"
+    },
+    {
+      "id": "M06_g_tfp_AE",
+      "domain": "D3",
+      "name": "发达经济体 TFP 增长（2027–2077）",
+      "unit": "%/yr",
+      "baseline_2026": 1.0,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.8447,
+      "p50": 1.628,
+      "p80": 3.788,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.5,
+          0.8,
+          1.1
+        ],
+        "L": [
+          1.0,
+          1.6,
+          2.3
+        ],
+        "E": [
+          2.5,
+          5.0,
+          15.0
+        ]
+      },
+      "source_ref": "D3 g_tfp_AE; BLS 2019–25 1.0",
+      "evidence": "E"
+    },
+    {
+      "id": "M07_tfp_us_2025",
+      "domain": "D3",
+      "name": "美国私人非农 TFP 增长（2025）",
+      "unit": "%/yr",
+      "baseline_2026": 0.8,
+      "p20": 0.6,
+      "p50": 0.8,
+      "p80": 1.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.2 BLS",
+      "evidence": "A"
+    },
+    {
+      "id": "M08_labor_prod_us_2026Q3",
+      "domain": "D3",
+      "name": "美国劳动生产率（2026Q3 季调年化，单季噪声大）",
+      "unit": "%/yr",
+      "baseline_2026": 4.9,
+      "p20": 3.0,
+      "p50": 4.9,
+      "p80": 6.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.2",
+      "evidence": "A"
+    },
+    {
+      "id": "M09_sL_us_2026",
+      "domain": "D3",
+      "name": "美国非农企业劳动份额（BLS，2026Q2）",
+      "unit": "fraction",
+      "baseline_2026": 0.528,
+      "p20": 0.528,
+      "p50": 0.528,
+      "p80": 0.528,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 K1; D7 §3.3; BLS",
+      "evidence": "A",
+      "reconciliation": "RC02"
+    },
+    {
+      "id": "M10_sL_world_2026",
+      "domain": "D3",
+      "name": "全球劳动收入份额（2026 nowcast；ILO 2024=0.524）",
+      "unit": "fraction",
+      "baseline_2026": 0.52,
+      "p20": 0.515,
+      "p50": 0.52,
+      "p80": 0.525,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 sL_world_2026; ILO",
+      "evidence": "A",
+      "reconciliation": "RC02"
+    },
+    {
+      "id": "M11_sL_us_2050",
+      "domain": "D3",
+      "name": "美国劳动份额（2050）",
+      "unit": "fraction",
+      "baseline_2026": 0.528,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.2615,
+      "p50": 0.4307,
+      "p80": 0.5039,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.47,
+          0.5,
+          0.53
+        ],
+        "L": [
+          0.36,
+          0.43,
+          0.49
+        ],
+        "E": [
+          0.08,
+          0.2,
+          0.35
+        ]
+      },
+      "source_ref": "D3 sL_US_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M12_sL_us_2077",
+      "domain": "D3",
+      "name": "美国劳动份额（2077）",
+      "unit": "fraction",
+      "baseline_2026": 0.528,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.08932,
+      "p50": 0.3343,
+      "p80": 0.464,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.43,
+          0.47,
+          0.51
+        ],
+        "L": [
+          0.25,
+          0.34,
+          0.43
+        ],
+        "E": [
+          0.01,
+          0.05,
+          0.15
+        ]
+      },
+      "source_ref": "D3 sL_US_2077",
+      "evidence": "E"
+    },
+    {
+      "id": "M13_sL_world_2077",
+      "domain": "D3",
+      "name": "全球劳动份额（2077）",
+      "unit": "fraction",
+      "baseline_2026": 0.52,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.1161,
+      "p50": 0.3734,
+      "p80": 0.486,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.45,
+          0.49,
+          0.52
+        ],
+        "L": [
+          0.3,
+          0.38,
+          0.46
+        ],
+        "E": [
+          0.02,
+          0.07,
+          0.18
+        ]
+      },
+      "source_ref": "D3 sL_world_2077",
+      "evidence": "E"
+    },
+    {
+      "id": "M14_sL_slope_us_2000_2026",
+      "domain": "D3",
+      "name": "美国劳动份额下行斜率（2000Q4–2026Q2）",
+      "unit": "pp/yr",
+      "baseline_2026": -0.39,
+      "p20": -0.45,
+      "p50": -0.39,
+      "p80": -0.3,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 K3 endpoint method",
+      "evidence": "D"
+    },
+    {
+      "id": "M15_theta_2026",
+      "domain": "D3",
+      "name": "已自动化任务份额（经济加权，2026）",
+      "unit": "fraction",
+      "baseline_2026": 0.08,
+      "p20": 0.05,
+      "p50": 0.08,
+      "p80": 0.12,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 theta_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "M16_theta_2050",
+      "domain": "D3",
+      "name": "自动化任务份额（2050）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.246,
+      "p50": 0.4338,
+      "p80": 0.75,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.15,
+          0.22,
+          0.3
+        ],
+        "L": [
+          0.3,
+          0.42,
+          0.55
+        ],
+        "E": [
+          0.65,
+          0.82,
+          0.95
+        ]
+      },
+      "source_ref": "D3 theta_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M17_theta_2077",
+      "domain": "D3",
+      "name": "自动化任务份额（2077）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.3967,
+      "p50": 0.6663,
+      "p80": 0.9588,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.25,
+          0.35,
+          0.45
+        ],
+        "L": [
+          0.5,
+          0.65,
+          0.78
+        ],
+        "E": [
+          0.92,
+          0.98,
+          0.999
+        ]
+      },
+      "source_ref": "D3 theta_2077",
+      "evidence": "E"
+    },
+    {
+      "id": "M18_automation_hazard_h",
+      "domain": "D3",
+      "name": "剩余人类任务自动化风险率 h",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.01208,
+      "p50": 0.02777,
+      "p80": 0.07634,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.005,
+          0.01,
+          0.02
+        ],
+        "L": [
+          0.015,
+          0.025,
+          0.04
+        ],
+        "E": [
+          0.05,
+          0.1,
+          0.25
+        ]
+      },
+      "source_ref": "D3 hazard_h (T2)",
+      "evidence": "E"
+    },
+    {
+      "id": "M19_sigma_cognitive",
+      "domain": "D3",
+      "name": "认知劳动–AI 替代弹性 σ_C（1000 代表 ∞，ρ_inv=0）",
+      "unit": "dimensionless",
+      "baseline_2026": 1.25,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.8785,
+      "p50": 1.609,
+      "p80": 3.837,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.6,
+          0.9,
+          1.3
+        ],
+        "L": [
+          1.0,
+          1.6,
+          2.5
+        ],
+        "E": [
+          2.0,
+          5.0,
+          1000.0
+        ]
+      },
+      "source_ref": "D3 sigma_cog; KN 1.25; meta 0.3",
+      "evidence": "B"
+    },
+    {
+      "id": "M20_sigma_physical",
+      "domain": "D3",
+      "name": "体力劳动–机器人替代弹性 σ_P",
+      "unit": "dimensionless",
+      "baseline_2026": 0.8,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.6395,
+      "p50": 1.114,
+      "p80": 2.159,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.4,
+          0.7,
+          1.0
+        ],
+        "L": [
+          0.7,
+          1.1,
+          1.6
+        ],
+        "E": [
+          1.2,
+          2.5,
+          6.0
+        ]
+      },
+      "source_ref": "D3 sigma_phys",
+      "evidence": "B"
+    },
+    {
+      "id": "M21_sigma_d_baumol",
+      "domain": "D3",
+      "name": "进步/停滞部门需求替代弹性",
+      "unit": "dimensionless",
+      "baseline_2026": 0.5,
+      "p20": 0.3,
+      "p50": 0.5,
+      "p80": 0.7,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 sigma_d_baumol",
+      "evidence": "B"
+    },
+    {
+      "id": "M22_g_ai_task_cost_decline",
+      "domain": "D3",
+      "name": "AI 单位任务成本对数下降率",
+      "unit": "log/yr",
+      "baseline_2026": 1.35,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.5031,
+      "p50": 0.9778,
+      "p80": 1.422,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.3,
+          0.5,
+          0.8
+        ],
+        "L": [
+          0.6,
+          1.0,
+          1.3
+        ],
+        "E": [
+          1.0,
+          1.4,
+          2.0
+        ]
+      },
+      "source_ref": "D3 g_alg_cost; T4",
+      "evidence": "B"
+    },
+    {
+      "id": "M23_wage_to_subsistence_2077",
+      "domain": "D3",
+      "name": "中位人类市场工资/生存成本（2077）",
+      "unit": "ratio",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.241,
+      "p50": 2.755,
+      "p80": 4.272,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          3.0,
+          4.0,
+          5.0
+        ],
+        "L": [
+          1.8,
+          2.8,
+          4.0
+        ],
+        "E": [
+          0.3,
+          1.0,
+          2.5
+        ]
+      },
+      "source_ref": "D3 wage_to_subsistence_median_2077",
+      "evidence": "E"
+    },
+    {
+      "id": "M24_subsistence_sL_threshold_us",
+      "domain": "D3",
+      "name": "美国平均工资跌破贫困线的临界劳动份额",
+      "unit": "fraction",
+      "baseline_2026": 0.081,
+      "p20": 0.07,
+      "p50": 0.081,
+      "p80": 0.095,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 T3",
+      "evidence": "D"
+    },
+    {
+      "id": "M25_subsistence_sL_threshold_p10_us",
+      "domain": "D3",
+      "name": "美国底部十分位工资跌破贫困线的临界总劳动份额",
+      "unit": "fraction",
+      "baseline_2026": 0.27,
+      "p20": 0.23,
+      "p50": 0.27,
+      "p80": 0.31,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 T3 distribution correction",
+      "evidence": "D"
+    },
+    {
+      "id": "M26_compute_energy_capital_share_2050",
+      "domain": "D3",
+      "name": "算力+能源资本收入占 GDP（2050）",
+      "unit": "fraction",
+      "baseline_2026": 0.024,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.0649,
+      "p50": 0.1363,
+      "p80": 0.3342,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.04,
+          0.06,
+          0.08
+        ],
+        "L": [
+          0.08,
+          0.13,
+          0.2
+        ],
+        "E": [
+          0.25,
+          0.4,
+          0.6
+        ]
+      },
+      "source_ref": "D3 compute_energy_capital_share_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M27_top1_wealth_global_2050",
+      "domain": "D3",
+      "name": "全球 Top1% 财富份额（2050）",
+      "unit": "fraction",
+      "baseline_2026": 0.38,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.3953,
+      "p50": 0.4499,
+      "p80": 0.5458,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.38,
+          0.41,
+          0.44
+        ],
+        "L": [
+          0.4,
+          0.45,
+          0.5
+        ],
+        "E": [
+          0.45,
+          0.58,
+          0.75
+        ]
+      },
+      "source_ref": "D3 top1_wealth_share_global_2050; WIR",
+      "evidence": "E"
+    },
+    {
+      "id": "M28_top0001_wealth_global_2025",
+      "domain": "D3",
+      "name": "全球 Top0.001% 财富份额（2025）",
+      "unit": "fraction",
+      "baseline_2026": 0.061,
+      "p20": 0.058,
+      "p50": 0.061,
+      "p80": 0.064,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.4; D7 §2.2 (3.8%→6.1%)",
+      "evidence": "A"
+    },
+    {
+      "id": "M29_debt_world_2026",
+      "domain": "D3",
+      "name": "世界一般政府总债务/GDP（2026E）",
+      "unit": "ratio",
+      "baseline_2026": 0.946,
+      "p20": 0.946,
+      "p50": 0.946,
+      "p80": 0.946,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 IMF WEO",
+      "evidence": "A"
+    },
+    {
+      "id": "M30_debt_world_2050",
+      "domain": "D3",
+      "name": "世界政府债务/GDP（2050）",
+      "unit": "ratio",
+      "baseline_2026": 0.946,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.9228,
+      "p50": 1.162,
+      "p80": 1.41,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.15,
+          1.3,
+          1.5
+        ],
+        "L": [
+          1.0,
+          1.15,
+          1.35
+        ],
+        "E": [
+          0.55,
+          0.9,
+          1.4
+        ]
+      },
+      "source_ref": "D3 debt_world_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M31_debt_us_gg_gross_2026",
+      "domain": "D3",
+      "name": "美国一般政府总债务/GDP（IMF，含州地方）",
+      "unit": "ratio",
+      "baseline_2026": 1.268,
+      "p20": 1.268,
+      "p50": 1.268,
+      "p80": 1.268,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 IMF WEO Oct-2026",
+      "evidence": "A",
+      "reconciliation": "RC03"
+    },
+    {
+      "id": "M32_debt_us_fed_total_2026",
+      "domain": "D7",
+      "name": "美国联邦总债务/GDP（含政府内部持有，FY2026 末）",
+      "unit": "ratio",
+      "baseline_2026": 1.2458,
+      "p20": 1.246,
+      "p50": 1.246,
+      "p80": 1.246,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §3.3 Treasury FY2026 $40.172T",
+      "evidence": "A",
+      "reconciliation": "RC03"
+    },
+    {
+      "id": "M33_debt_us_fed_public_2026",
+      "domain": "D7",
+      "name": "美国联邦公众持有债务/GDP（CBO 动力学主口径）",
+      "unit": "ratio",
+      "baseline_2026": 1.006,
+      "p20": 1.005,
+      "p50": 1.006,
+      "p80": 1.01,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §3.3; D3 CBO 101%",
+      "evidence": "A",
+      "reconciliation": "RC03"
+    },
+    {
+      "id": "M34_debt_us_gg_2050",
+      "domain": "D3",
+      "name": "美国一般政府债务/GDP（2050）",
+      "unit": "ratio",
+      "baseline_2026": 1.268,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.205,
+      "p50": 1.551,
+      "p80": 1.864,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.55,
+          1.75,
+          2.0
+        ],
+        "L": [
+          1.35,
+          1.55,
+          1.8
+        ],
+        "E": [
+          0.7,
+          1.1,
+          1.7
+        ]
+      },
+      "source_ref": "D3 debt_US_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M35_debt_china_weo_2026",
+      "domain": "D3",
+      "name": "中国政府债务/GDP（IMF WEO 口径）",
+      "unit": "ratio",
+      "baseline_2026": 1.044,
+      "p20": 1.044,
+      "p50": 1.044,
+      "p80": 1.044,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 IMF WEO",
+      "evidence": "A",
+      "reconciliation": "RC03"
+    },
+    {
+      "id": "M36_debt_china_augmented_2026",
+      "domain": "D3",
+      "name": "中国 IMF 增广债务/GDP（含 LGFV；年份对齐待核）",
+      "unit": "ratio",
+      "baseline_2026": 1.35,
+      "p20": 1.26,
+      "p50": 1.35,
+      "p80": 1.41,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.5 Article IV series (flag)",
+      "evidence": "D",
+      "reconciliation": "RC03"
+    },
+    {
+      "id": "M37_debt_japan_2026",
+      "domain": "D3",
+      "name": "日本一般政府总债务/GDP",
+      "unit": "ratio",
+      "baseline_2026": 1.994,
+      "p20": 1.994,
+      "p50": 1.994,
+      "p80": 1.994,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 IMF WEO",
+      "evidence": "A"
+    },
+    {
+      "id": "M38_us_net_interest_gdp_2026",
+      "domain": "D7",
+      "name": "美国联邦净利息/GDP（FY2026）",
+      "unit": "ratio",
+      "baseline_2026": 0.033,
+      "p20": 0.032,
+      "p50": 0.033,
+      "p80": 0.034,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §3.3 CBO/Yale; D3 ~$1.1T",
+      "evidence": "A"
+    },
+    {
+      "id": "M39_us_interest_to_revenue_2026",
+      "domain": "D3",
+      "name": "美国联邦利息/联邦收入",
+      "unit": "ratio",
+      "baseline_2026": 0.197,
+      "p20": 0.19,
+      "p50": 0.197,
+      "p80": 0.205,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.5",
+      "evidence": "D"
+    },
+    {
+      "id": "M40_r_minus_g_AE",
+      "domain": "D3",
+      "name": "发达经济体长期 r−g",
+      "unit": "pp",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": -0.8433,
+      "p50": 0.4578,
+      "p80": 1.797,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.0,
+          0.8,
+          1.8
+        ],
+        "L": [
+          -0.8,
+          0.2,
+          1.0
+        ],
+        "E": [
+          -3.0,
+          1.0,
+          5.0
+        ]
+      },
+      "source_ref": "D3 r_minus_g; Euler K10",
+      "evidence": "E"
+    },
+    {
+      "id": "M41_capital_tax_elasticity",
+      "domain": "D3",
+      "name": "资本税基弹性 ε",
+      "unit": "dimensionless",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.6165,
+      "p50": 1.07,
+      "p80": 2.067,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.8,
+          1.2,
+          2.0
+        ],
+        "L": [
+          0.6,
+          1.0,
+          1.8
+        ],
+        "E": [
+          0.5,
+          1.0,
+          3.0
+        ]
+      },
+      "source_ref": "D3 capital_tax_elasticity_eps",
+      "evidence": "E"
+    },
+    {
+      "id": "M42_ubi_coverage_pop_2050",
+      "domain": "D3",
+      "name": "基本收入/服务覆盖世界人口比例（2050）",
+      "unit": "fraction",
+      "baseline_2026": 0.0,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.04276,
+      "p50": 0.1425,
+      "p80": 0.3959,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.02,
+          0.05,
+          0.1
+        ],
+        "L": [
+          0.05,
+          0.15,
+          0.3
+        ],
+        "E": [
+          0.15,
+          0.4,
+          0.7
+        ]
+      },
+      "source_ref": "D3 ubi_coverage_pop_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M43_ubi_cost_gdp_2050",
+      "domain": "D3",
+      "name": "基本收入/服务成本占覆盖国 GDP（2050）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.03654,
+      "p50": 0.07696,
+      "p80": 0.1465,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.02,
+          0.04,
+          0.06
+        ],
+        "L": [
+          0.04,
+          0.08,
+          0.12
+        ],
+        "E": [
+          0.08,
+          0.15,
+          0.25
+        ]
+      },
+      "source_ref": "D3 ubi_cost_gdp_2050 (T6)",
+      "evidence": "E"
+    },
+    {
+      "id": "M44_baumol_sB_2077",
+      "domain": "D3",
+      "name": "停滞（Baumol）部门 GDP 份额（2077）",
+      "unit": "fraction",
+      "baseline_2026": 0.4,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.4703,
+      "p50": 0.5753,
+      "p80": 0.7574,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.44,
+          0.47,
+          0.51
+        ],
+        "L": [
+          0.5,
+          0.58,
+          0.66
+        ],
+        "E": [
+          0.65,
+          0.82,
+          0.92
+        ]
+      },
+      "source_ref": "D3 baumol_share_sB_2077 (T5)",
+      "evidence": "E"
+    },
+    {
+      "id": "M45_a2a_tx_share_count_2040",
+      "domain": "D3",
+      "name": "A2A 交易笔数占全部支付（2040）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 0.253,
+      "p50": 0.5584,
+      "p80": 0.8667,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          0.1,
+          0.25,
+          0.4
+        ],
+        "L": [
+          0.3,
+          0.55,
+          0.75
+        ],
+        "E": [
+          0.7,
+          0.9,
+          0.99
+        ]
+      },
+      "source_ref": "D3 a2a_tx_share_count_2040",
+      "evidence": "E"
+    },
+    {
+      "id": "M46_velocity_VT_mult_2050",
+      "domain": "D3",
+      "name": "交易流通速度 V_T 相对 2026 倍数（2050）",
+      "unit": "x",
+      "baseline_2026": 1.0,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.308,
+      "p50": 2.473,
+      "p80": 7.108,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.1,
+          1.3,
+          1.6
+        ],
+        "L": [
+          1.5,
+          2.5,
+          4.0
+        ],
+        "E": [
+          4,
+          10,
+          40
+        ]
+      },
+      "source_ref": "D3 velocity_VT_multiplier_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "M47_us_hyperscaler_capex_2026",
+      "domain": "D3",
+      "name": "美国四大云厂商 capex（2026 计划）",
+      "unit": "USD B",
+      "baseline_2026": 780,
+      "p20": 725,
+      "p50": 780,
+      "p80": 835,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §1.2 [C] (≈2.2–2.6% US GDP)",
+      "evidence": "C"
+    },
+    {
+      "id": "M48_stablecoin_supply_2026",
+      "domain": "D3",
+      "name": "稳定币供应（2026-09）",
+      "unit": "USD B",
+      "baseline_2026": 305,
+      "p20": 300,
+      "p50": 305,
+      "p80": 310,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D3 §3.3 [C]",
+      "evidence": "C"
+    },
+    {
+      "id": "B01_pop_global_2026",
+      "domain": "D4",
+      "name": "全球人口（2026）",
+      "unit": "billion",
+      "baseline_2026": 8.27,
+      "p20": 8.25,
+      "p50": 8.27,
+      "p80": 8.29,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 Pop_global_B; UN WPP 2024",
+      "evidence": "A"
+    },
+    {
+      "id": "B02_pop_global_2050",
+      "domain": "D4",
+      "name": "全球人口（2050）",
+      "unit": "billion",
+      "baseline_2026": null,
+      "p20": 9.05,
+      "p50": 9.48,
+      "p80": 9.82,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 §4.1",
+      "evidence": "A"
+    },
+    {
+      "id": "B03_pop_global_2077",
+      "domain": "D4",
+      "name": "全球人口（2077）",
+      "unit": "billion",
+      "baseline_2026": null,
+      "p20": 8.6,
+      "p50": 9.45,
+      "p80": 10.25,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 §4.1",
+      "evidence": "A"
+    },
+    {
+      "id": "B04_year_pop_peak",
+      "domain": "D4",
+      "name": "全球人口达峰年",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2062,
+      "p50": 2071,
+      "p80": 2085,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 §4.1",
+      "evidence": "A"
+    },
+    {
+      "id": "B05_tfr_global_2026",
+      "domain": "D4",
+      "name": "全球 TFR（2024–26 实证）",
+      "unit": "births/woman",
+      "baseline_2026": 2.23,
+      "p20": 2.18,
+      "p50": 2.23,
+      "p80": 2.25,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 §1.1 UN WPP 2024",
+      "evidence": "A",
+      "reconciliation": "RC04"
+    },
+    {
+      "id": "B06_tfr_global_2050",
+      "domain": "D4",
+      "name": "全球 TFR（2050）",
+      "unit": "births/woman",
+      "baseline_2026": null,
+      "p20": 1.68,
+      "p50": 1.88,
+      "p80": 2.08,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 TFR_global",
+      "evidence": "A"
+    },
+    {
+      "id": "B07_tfr_global_2077",
+      "domain": "D4",
+      "name": "全球 TFR（2077）",
+      "unit": "births/woman",
+      "baseline_2026": null,
+      "p20": 1.35,
+      "p50": 1.62,
+      "p80": 1.85,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 TFR_global",
+      "evidence": "A"
+    },
+    {
+      "id": "B08_tfr_east_asia_2050",
+      "domain": "D4",
+      "name": "东亚核心区 TFR（2050）",
+      "unit": "births/woman",
+      "baseline_2026": 0.98,
+      "p20": 0.65,
+      "p50": 0.88,
+      "p80": 1.15,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 TFR_EastAsia",
+      "evidence": "A"
+    },
+    {
+      "id": "B09_tfr_ssa_2050",
+      "domain": "D4",
+      "name": "撒哈拉以南非洲 TFR（2050）",
+      "unit": "births/woman",
+      "baseline_2026": 4.21,
+      "p20": 2.65,
+      "p50": 3.1,
+      "p80": 3.55,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 TFR_SSA",
+      "evidence": "A"
+    },
+    {
+      "id": "B10_china_births_2025",
+      "domain": "D4",
+      "name": "中国出生人口（2025）",
+      "unit": "million",
+      "baseline_2026": 7.92,
+      "p20": 7.92,
+      "p50": 7.92,
+      "p80": 7.92,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 §1.2 NBS",
+      "evidence": "A"
+    },
+    {
+      "id": "B11_year_global_wap_peak",
+      "domain": "D4",
+      "name": "全球 15–64 岁人口达峰年",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2050,
+      "p50": 2055,
+      "p80": 2062,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 Year_Global_WAP_Peak",
+      "evidence": "A"
+    },
+    {
+      "id": "B12_year_china_psr_below_2",
+      "domain": "D4",
+      "name": "中国潜在支撑比 ≤2.0 临界年",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2041,
+      "p50": 2044,
+      "p80": 2048,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 OADR_Critical_Year_China",
+      "evidence": "A"
+    },
+    {
+      "id": "B13_le0_global_2026",
+      "domain": "D4",
+      "name": "全球出生预期寿命",
+      "unit": "years",
+      "baseline_2026": 73.3,
+      "p20": 73.0,
+      "p50": 73.3,
+      "p80": 73.6,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 LE0_global_yr",
+      "evidence": "A"
+    },
+    {
+      "id": "B14_le0_global_2077",
+      "domain": "D4",
+      "name": "全球出生预期寿命（2077）",
+      "unit": "years",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 80.221,
+      "p50": 84.804,
+      "p80": 92.214,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          78.5,
+          81.0,
+          84.0
+        ],
+        "L": [
+          81.0,
+          85.0,
+          90.0
+        ],
+        "E": [
+          84.0,
+          92.0,
+          110.0
+        ],
+        "note": "D4 综合 [79.5,86,105+] 按模态拆分(合成)"
+      },
+      "source_ref": "D4 LE0_global_yr 2077",
+      "evidence": "E"
+    },
+    {
+      "id": "B15_beta_gompertz",
+      "domain": "D4",
+      "name": "人类老化斜率（Gompertz β）",
+      "unit": "1/yr",
+      "baseline_2026": 0.085,
+      "p20": 0.08,
+      "p50": 0.085,
+      "p80": 0.09,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 beta_Gompertz",
+      "evidence": "A"
+    },
+    {
+      "id": "B16_year_lev_high_income",
+      "domain": "D4",
+      "name": "高收入人群达成长寿逃逸速度年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 2043.8,
+      "p50": 2057.6,
+      "p80": 2080.4,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          2075,
+          2090,
+          2110
+        ],
+        "L": [
+          2050,
+          2058,
+          2070
+        ],
+        "E": [
+          2036,
+          2042,
+          2052
+        ],
+        "note": "D4 给出 E 2042/L 2058/S >2085 点值；区间为合成"
+      },
+      "source_ref": "D4 Year_LEV_Threshold",
+      "evidence": "E"
+    },
+    {
+      "id": "B17_year_human_ivg_clinical",
+      "domain": "D4",
+      "name": "人类成熟 IVG 商业临床年",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2034,
+      "p50": 2039,
+      "p80": 2048,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 Year_Human_IVG_Clinical",
+      "evidence": "A"
+    },
+    {
+      "id": "B18_tau_generational_lag",
+      "domain": "D4",
+      "name": "生殖系增强代际扩散滞后",
+      "unit": "years",
+      "baseline_2026": 22.5,
+      "p20": 20,
+      "p50": 23,
+      "p80": 26,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 tau_gen_lag_yr",
+      "evidence": "A"
+    },
+    {
+      "id": "B19_genetic_enhanced_newborn_share_2077",
+      "domain": "D4",
+      "name": "2077 新生儿接受多基因筛选/编辑比例",
+      "unit": "fraction",
+      "baseline_2026": 0.001,
+      "p20": 0.03,
+      "p50": 0.12,
+      "p80": 0.38,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 Genetic_Enhanced_Share_2077",
+      "evidence": "A"
+    },
+    {
+      "id": "B20_bci_bandwidth_2026",
+      "domain": "D4",
+      "name": "前沿 BCI 实证净带宽",
+      "unit": "bit/s",
+      "baseline_2026": 200,
+      "p20": 150,
+      "p50": 200,
+      "p80": 220,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 B_BCI_max_2026_bps",
+      "evidence": "A"
+    },
+    {
+      "id": "B21_bio_speech_bandwidth",
+      "domain": "D4",
+      "name": "自然人类语言带宽",
+      "unit": "bit/s",
+      "baseline_2026": 39,
+      "p20": 10,
+      "p50": 39,
+      "p80": 50,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 B_bio_speech_bps",
+      "evidence": "A"
+    },
+    {
+      "id": "B22_stevenson_doubling",
+      "domain": "D4",
+      "name": "BCI 带宽倍增周期",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 2.8,
+      "p50": 4.5,
+      "p80": 7.2,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 tau2_Stevenson_yr",
+      "evidence": "A"
+    },
+    {
+      "id": "B23_year_exocortex_1Mbps",
+      "domain": "D4",
+      "name": "达成 10^6 bit/s 外脑共生门槛年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 2045.7,
+      "p50": 2059.3,
+      "p80": 2078.6,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          2075,
+          2085,
+          2100
+        ],
+        "L": [
+          2052,
+          2060,
+          2070
+        ],
+        "E": [
+          2038,
+          2044,
+          2052
+        ],
+        "note": "D4 点值 E 2044/L 2060/S >2080；区间合成"
+      },
+      "source_ref": "D4 Year_Exocortex_Symbiosis_1Mbps",
+      "evidence": "E"
+    },
+    {
+      "id": "B24_cyborg_penetration_2050",
+      "domain": "D4",
+      "name": "全球高带宽 BCI 渗透率（2050）",
+      "unit": "fraction",
+      "baseline_2026": 1e-05,
+      "p20": 0.0005,
+      "p50": 0.004,
+      "p80": 0.025,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 Cyborg_Penetration_2050",
+      "evidence": "A"
+    },
+    {
+      "id": "B25_cyborg_penetration_2077",
+      "domain": "D4",
+      "name": "全球高带宽 BCI 渗透率（2077）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "p20": 0.008,
+      "p50": 0.055,
+      "p80": 0.22,
+      "distribution": "logit_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 Cyborg_Penetration_2077",
+      "evidence": "A"
+    },
+    {
+      "id": "B26_neurosurgical_capacity",
+      "domain": "D4",
+      "name": "年侵入式植入产能上限（7.3 万神经外科医生）",
+      "unit": "implants/yr",
+      "baseline_2026": 1460000.0,
+      "p20": 1200000.0,
+      "p50": 1460000.0,
+      "p80": 1700000.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D4 bci_surgical_cap",
+      "evidence": "D"
+    },
+    {
+      "id": "G01_hhi_compute_country_2026",
+      "domain": "D5",
+      "name": "AI 算力国家 HHI（累计到货）",
+      "unit": "0-10000",
+      "baseline_2026": 5323,
+      "p20": 5313,
+      "p50": 5323,
+      "p80": 5334,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.2",
+      "evidence": "D"
+    },
+    {
+      "id": "G02_hhi_compute_country_2035",
+      "domain": "D5",
+      "name": "AI 算力国家 HHI（2035）",
+      "unit": "0-10000",
+      "baseline_2026": 5323,
+      "p20": 3800,
+      "p50": 4800,
+      "p80": 5800,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.83,
+        "L": 1.0,
+        "E": 1.35,
+        "note": "D5 §7: S→4000, L 5000±500, E >6500"
+      },
+      "source_ref": "D5 G01",
+      "evidence": "A"
+    },
+    {
+      "id": "G03_us_compute_share_located_2026end",
+      "domain": "X",
+      "name": "美国境内（物理坐落）AI 算力份额，2026 年底在役",
+      "unit": "fraction",
+      "baseline_2026": 0.739,
+      "p20": 0.72,
+      "p50": 0.739,
+      "p80": 0.76,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived RC01: 31.6M@72% + H2 14.9M@78%",
+      "evidence": "D",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "G04_china_compute_share_located_2026end",
+      "domain": "X",
+      "name": "中国境内（含国产）AI 算力份额，2026 年底",
+      "unit": "fraction",
+      "baseline_2026": 0.097,
+      "p20": 0.07,
+      "p50": 0.097,
+      "p80": 0.12,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived RC01; D5 口径不确定度 ×2–3",
+      "evidence": "D",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "G05_china_compute_share_owned_2026",
+      "domain": "D5",
+      "name": "中国客户持有（所有权口径）AI 算力份额",
+      "unit": "fraction",
+      "baseline_2026": 0.05,
+      "p20": 0.04,
+      "p50": 0.05,
+      "p80": 0.07,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.3 Epoch Chip Owners",
+      "evidence": "A",
+      "reconciliation": "RC01"
+    },
+    {
+      "id": "G06_us_compute_share_2035",
+      "domain": "D5",
+      "name": "美国占 AI 算力份额（2035）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "p20": 0.5,
+      "p50": 0.62,
+      "p80": 0.75,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G02",
+      "evidence": "A"
+    },
+    {
+      "id": "G07_hhi_compute_owner_2026",
+      "domain": "D5",
+      "name": "AI 算力企业所有权 HHI",
+      "unit": "0-10000",
+      "baseline_2026": 1245,
+      "p20": 1183,
+      "p50": 1245,
+      "p80": 1308,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.3 (含假设)",
+      "evidence": "D"
+    },
+    {
+      "id": "G08_hhi_foundry_firm_2026",
+      "domain": "D5",
+      "name": "晶圆代工企业 HHI",
+      "unit": "0-10000",
+      "baseline_2026": 5330,
+      "p20": 5070,
+      "p50": 5330,
+      "p80": 5590,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.4",
+      "evidence": "D"
+    },
+    {
+      "id": "G09_hhi_advanced_logic_2026",
+      "domain": "D5",
+      "name": "先进逻辑（≤5nm）企业 HHI",
+      "unit": "0-10000",
+      "baseline_2026": 8365,
+      "p20": 8200,
+      "p50": 8365,
+      "p80": 8530,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.4",
+      "evidence": "D"
+    },
+    {
+      "id": "G10_hhi_euv_2026",
+      "domain": "D5",
+      "name": "EUV 光刻 HHI",
+      "unit": "0-10000",
+      "baseline_2026": 10000,
+      "p20": 10000,
+      "p50": 10000,
+      "p80": 10000,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §2.4 (ASML sole)",
+      "evidence": "A"
+    },
+    {
+      "id": "G11_taiwan_adv_logic_share_2035",
+      "domain": "D5",
+      "name": "台湾先进逻辑制造份额（2035）",
+      "unit": "fraction",
+      "baseline_2026": 0.9,
+      "p20": 0.55,
+      "p50": 0.7,
+      "p80": 0.82,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G09",
+      "evidence": "A"
+    },
+    {
+      "id": "G12_hhi_milex_2026",
+      "domain": "D5",
+      "name": "军费国家 HHI（SIPRI 2025）",
+      "unit": "0-10000",
+      "baseline_2026": 1370,
+      "p20": 1339,
+      "p50": 1370,
+      "p80": 1400,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 §3.1",
+      "evidence": "D"
+    },
+    {
+      "id": "G13_milex_global_2035",
+      "domain": "D5",
+      "name": "全球军费（2035，2024 价）",
+      "unit": "USD B",
+      "baseline_2026": 2887,
+      "p20": 3400,
+      "p50": 4000,
+      "p80": 5000,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G12",
+      "evidence": "A"
+    },
+    {
+      "id": "G14_military_burden_2035",
+      "domain": "D5",
+      "name": "全球军事负担（2035）",
+      "unit": "fraction GDP",
+      "baseline_2026": 0.025,
+      "p20": 0.024,
+      "p50": 0.03,
+      "p80": 0.038,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G13",
+      "evidence": "A"
+    },
+    {
+      "id": "G15_nuclear_stockpile_2035",
+      "domain": "D5",
+      "name": "核弹头军用库存（2035）",
+      "unit": "warheads",
+      "baseline_2026": 9745,
+      "p20": 9000,
+      "p50": 10500,
+      "p80": 12500,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G14; SIPRI YB 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "G16_cn_second_strike_R_2035",
+      "domain": "D5",
+      "name": "中国第二次打击充足度 R（2035）",
+      "unit": "ratio",
+      "baseline_2026": 0.33,
+      "p20": 0.3,
+      "p50": 0.8,
+      "p80": 1.5,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G16 (2026: 0.19–0.47)",
+      "evidence": "D"
+    },
+    {
+      "id": "G17_human_filter_eh_2035",
+      "domain": "D5",
+      "name": "核预警人类过滤器有效率 e_h（2035）",
+      "unit": "fraction",
+      "baseline_2026": 0.8,
+      "p20": 0.4,
+      "p50": 0.65,
+      "p80": 0.88,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G17",
+      "evidence": "J"
+    },
+    {
+      "id": "G18_ai_ooda_multiplier",
+      "domain": "D5",
+      "name": "AI 压缩事故发射乘子 M_AI",
+      "unit": "x",
+      "baseline_2026": 1.0,
+      "mixture_note": "p20/p50/p80 = mixture over regimes weighted by pooled trajectory-class prior",
+      "p20": 1.297,
+      "p50": 2.112,
+      "p80": 3.871,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "regime_quantiles",
+        "S": [
+          1.0,
+          1.2,
+          1.5
+        ],
+        "L": [
+          1.5,
+          2.0,
+          3.0
+        ],
+        "E": [
+          3.0,
+          4.0,
+          6.0
+        ]
+      },
+      "source_ref": "D5 H06 / §7",
+      "evidence": "J"
+    },
+    {
+      "id": "G19_cer_drone_defense_2035",
+      "domain": "D5",
+      "name": "大规模无人机 vs 空防成本交换比（2035）",
+      "unit": "ratio",
+      "baseline_2026": 150,
+      "p20": 3,
+      "p50": 12,
+      "p80": 60,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G19 (2026: 80–229)",
+      "evidence": "J"
+    },
+    {
+      "id": "G20_interstate_conflicts_per_yr",
+      "domain": "D5",
+      "name": "国家间冲突数/年（2027–2035）",
+      "unit": "count/yr",
+      "baseline_2026": 8,
+      "p20": 4,
+      "p50": 7,
+      "p80": 11,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G20; UCDP 2025",
+      "evidence": "A"
+    },
+    {
+      "id": "G21_wars_per_yr",
+      "domain": "D5",
+      "name": "战争数（≥1000 战斗死亡）/年",
+      "unit": "count/yr",
+      "baseline_2026": 13,
+      "p20": 8,
+      "p50": 13,
+      "p80": 19,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G22",
+      "evidence": "A"
+    },
+    {
+      "id": "G22_haz_great_power_kinetic",
+      "domain": "D5",
+      "name": "大国直接动能冲突年化 hazard（≥1000 战斗死亡；含有限冲突）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.006,
+      "p50": 0.017,
+      "p80": 0.038,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.0,
+        "L": 1.3,
+        "E": 2.5,
+        "note": "2036–2077 乘子（D5 §8.2）"
+      },
+      "source_ref": "D5 H01",
+      "evidence": "D",
+      "reconciliation": "RC06"
+    },
+    {
+      "id": "G23_haz_full_scale_hegemonic_war",
+      "domain": "X",
+      "name": "核威慑修正后全面霸权热战年化 hazard",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.0021,
+      "p50": 0.0045,
+      "p80": 0.0086,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.8,
+        "L": 1.0,
+        "E": 1.8
+      },
+      "source_ref": "derived from D7 P7-15 50y [0.10,0.20,0.35]: h=1-(1-p)^(1/50)",
+      "evidence": "D",
+      "reconciliation": "RC06"
+    },
+    {
+      "id": "G24_haz_taiwan_blockade_invasion",
+      "domain": "D5",
+      "name": "台海封锁/入侵年化 hazard（2027–2035）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.008,
+      "p50": 0.025,
+      "p80": 0.05,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.0,
+        "L": 1.3,
+        "E": 2.5
+      },
+      "source_ref": "D5 H02; FRI 4.7%/yr upper ref",
+      "evidence": "A"
+    },
+    {
+      "id": "G25_haz_nuclear_use",
+      "domain": "D5",
+      "name": "任何核武器战争引爆年化 hazard",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.0015,
+      "p50": 0.005,
+      "p80": 0.012,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.0,
+        "L": 1.3,
+        "E": 2.0
+      },
+      "source_ref": "D5 H03; 80-yr zero-event bounds",
+      "evidence": "A"
+    },
+    {
+      "id": "G26_haz_nuclear_catastrophe",
+      "domain": "D5",
+      "name": "核灾难（≥1000 万死）年化 hazard",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.0003,
+      "p50": 0.0012,
+      "p80": 0.003,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.0,
+        "L": 1.3,
+        "E": 2.0
+      },
+      "source_ref": "D5 H04; FRI",
+      "evidence": "A"
+    },
+    {
+      "id": "G27_haz_accidental_launch_base",
+      "domain": "D5",
+      "name": "事故/误判型核发射基线 hazard（乘 M_AI）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.0001,
+      "p50": 0.0005,
+      "p80": 0.0015,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 H05 λ=r_FA(1−e_h)p_exec",
+      "evidence": "D"
+    },
+    {
+      "id": "G28_haz_major_cyber",
+      "domain": "D5",
+      "name": "国家级严重网络事件年化 hazard（>24h 关键基础设施中断）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.03,
+      "p50": 0.08,
+      "p80": 0.18,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.0,
+        "L": 1.5,
+        "E": 3.0
+      },
+      "source_ref": "D5 H07",
+      "evidence": "J"
+    },
+    {
+      "id": "G29_haz_engineered_bio_100k",
+      "domain": "D5",
+      "name": "工程化生物事件致 ≥10 万死年化 hazard",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.001,
+      "p50": 0.003,
+      "p80": 0.008,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 1.0,
+        "L": 1.5,
+        "E": 3.0
+      },
+      "source_ref": "D5 H08; VCT o3 43.8% vs 22.1%",
+      "evidence": "J"
+    },
+    {
+      "id": "G30_haz_compute_infra_strike",
+      "domain": "D5",
+      "name": "对 AI 关键基础设施预防性打击（≥10% 区域算力毁）hazard",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.002,
+      "p50": 0.008,
+      "p80": 0.025,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.5,
+        "L": 1.0,
+        "E": 4.0
+      },
+      "source_ref": "D5 H09",
+      "evidence": "J"
+    },
+    {
+      "id": "G31_haz_compute_nationalization",
+      "domain": "D5",
+      "name": "前沿算力国有化/征用 hazard",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.002,
+      "p50": 0.01,
+      "p80": 0.03,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.7,
+        "L": 1.0,
+        "E": 3.0
+      },
+      "source_ref": "D5 H11",
+      "evidence": "J"
+    },
+    {
+      "id": "G32_swf_assets_2035",
+      "domain": "D5",
+      "name": "主权财富基金资产（2035）",
+      "unit": "USD T",
+      "baseline_2026": 15.5,
+      "p20": 24,
+      "p50": 31,
+      "p80": 40,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G24; PwC",
+      "evidence": "A"
+    },
+    {
+      "id": "G33_haz_autocracy_collapse",
+      "domain": "D5",
+      "name": "威权政体年崩溃 hazard（AI 监控成熟后）",
+      "unit": "1/yr",
+      "baseline_2026": 0.04,
+      "p20": 0.01,
+      "p50": 0.025,
+      "p80": 0.04,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G27",
+      "evidence": "J"
+    },
+    {
+      "id": "G34_p_network_state_recognized_2050",
+      "domain": "D5",
+      "name": "网络国家获 UN 成员国承认累计概率（至 2050）",
+      "unit": "probability",
+      "baseline_2026": 0.0,
+      "p20": 0.01,
+      "p50": 0.05,
+      "p80": 0.15,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G28",
+      "evidence": "J"
+    },
+    {
+      "id": "G35_organized_violence_deaths",
+      "domain": "D5",
+      "name": "有组织暴力死亡/年（2035）",
+      "unit": "thousand/yr",
+      "baseline_2026": 245,
+      "p20": 90,
+      "p50": 180,
+      "p80": 420,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D5 G23; UCDP 2025",
+      "evidence": "A"
+    },
+    {
+      "id": "S01_bot_traffic_share_2026",
+      "domain": "D6",
+      "name": "互联网自动化机器流量占比",
+      "unit": "fraction",
+      "baseline_2026": 0.53,
+      "p20": 0.51,
+      "p50": 0.545,
+      "p80": 0.58,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 bot_traffic_share_2026; Imperva 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "S02_bot_traffic_asymptote_2050",
+      "domain": "D6",
+      "name": "机器+代理流量渐近上限（2050）",
+      "unit": "fraction",
+      "baseline_2026": null,
+      "p20": 0.78,
+      "p50": 0.885,
+      "p80": 0.96,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 bot_traffic_asymptote_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "S03_synthetic_article_share_2026",
+      "domain": "D6",
+      "name": "新增在线文章主要由 AI 生成占比",
+      "unit": "fraction",
+      "baseline_2026": 0.509,
+      "p20": 0.46,
+      "p50": 0.509,
+      "p80": 0.56,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 syn_article_share_2026; Graphite",
+      "evidence": "A"
+    },
+    {
+      "id": "S04_trust_developed_2026",
+      "domain": "D6",
+      "name": "发达民主国家综合机构信任指数（Edelman）",
+      "unit": "0-100",
+      "baseline_2026": 49,
+      "p20": 44,
+      "p50": 49,
+      "p80": 52,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 trust_developed_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "S05_us_federal_trust_2025",
+      "domain": "D7",
+      "name": "美国联邦政府信任度（Pew）",
+      "unit": "fraction",
+      "baseline_2026": 0.17,
+      "p20": 0.17,
+      "p50": 0.17,
+      "p80": 0.27,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §3.3 Pew 17% / Partnership 27%",
+      "evidence": "A"
+    },
+    {
+      "id": "S06_insularity_2026",
+      "domain": "D6",
+      "name": "跨价值观孤岛化不信任率 Π",
+      "unit": "fraction",
+      "baseline_2026": 0.7,
+      "p20": 0.65,
+      "p50": 0.7,
+      "p80": 0.78,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 insularity_index_2026",
+      "evidence": "A"
+    },
+    {
+      "id": "S07_consensus_cost_mult_2026",
+      "domain": "D6",
+      "name": "宪政共识最低成本乘数 TC*（2012=1）",
+      "unit": "x",
+      "baseline_2026": 2.35,
+      "p20": 1.95,
+      "p50": 2.35,
+      "p80": 2.82,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 consensus_cost_mult_2026",
+      "evidence": "D"
+    },
+    {
+      "id": "S08_consensus_gridlock_threshold",
+      "domain": "D6",
+      "name": "触发代议制瘫痪/行政绕行的 TC* 阈值",
+      "unit": "x",
+      "baseline_2026": null,
+      "p20": 2.6,
+      "p50": 3.0,
+      "p80": 3.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 consensus_gridlock_thresh",
+      "evidence": "E"
+    },
+    {
+      "id": "S09_pisa_reading_drift",
+      "domain": "D6",
+      "name": "PISA 阅读年化漂移",
+      "unit": "points/yr",
+      "baseline_2026": -1.15,
+      "p20": -1.8,
+      "p50": -1.15,
+      "p80": -0.4,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 pisa_reading_drift_annual",
+      "evidence": "A"
+    },
+    {
+      "id": "S10_metacog_elite_share",
+      "domain": "D6",
+      "name": "越过主动驾驭阈值的高元认知人口占比",
+      "unit": "fraction",
+      "baseline_2026": 0.145,
+      "p20": 0.1,
+      "p50": 0.145,
+      "p80": 0.21,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 metacog_elite_threshold_prop; PIAAC L4/5",
+      "evidence": "A"
+    },
+    {
+      "id": "S11_cog_variance_amp_2050",
+      "domain": "D6",
+      "name": "独立元认知能力方差放大比 Φ_cog（2050）",
+      "unit": "x",
+      "baseline_2026": 1.28,
+      "p20": 1.65,
+      "p50": 2.45,
+      "p80": 3.9,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.8,
+        "L": 1.0,
+        "E": 1.4
+      },
+      "source_ref": "D6 cog_variance_amp_2050",
+      "evidence": "E"
+    },
+    {
+      "id": "S12_expert_deskilling_3m",
+      "domain": "D6",
+      "name": "专家常规依赖 AI 3 个月后独立技能相对退化",
+      "unit": "fraction",
+      "baseline_2026": 0.211,
+      "p20": 0.12,
+      "p50": 0.211,
+      "p80": 0.3,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 expert_deskilling_3m_rel; Lancet Gastro 2025",
+      "evidence": "A"
+    },
+    {
+      "id": "S13_young_ai_emp_gap_2026",
+      "domain": "D6",
+      "name": "高暴露职业 22–25 岁青年就业相对缺口",
+      "unit": "fraction",
+      "baseline_2026": 0.19,
+      "p20": 0.15,
+      "p50": 0.19,
+      "p80": 0.24,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6/D3/D7; Brynjolfsson-Chandar-Chen 2026-08",
+      "evidence": "A"
+    },
+    {
+      "id": "S14_grad_underemployment_2026",
+      "domain": "D6",
+      "name": "应届本科低度就业率",
+      "unit": "fraction",
+      "baseline_2026": 0.425,
+      "p20": 0.4,
+      "p50": 0.425,
+      "p80": 0.46,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6; NY Fed 2026Q3",
+      "evidence": "A"
+    },
+    {
+      "id": "S15_ai_companion_daily_minutes",
+      "domain": "D6",
+      "name": "AI 伴侣活跃用户日均时长",
+      "unit": "min/day",
+      "baseline_2026": 85,
+      "p20": 65,
+      "p50": 85,
+      "p80": 120,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 ai_companion_daily_mins",
+      "evidence": "A"
+    },
+    {
+      "id": "S16_kappa_ai_marriage_subst",
+      "domain": "D6",
+      "name": "AI 伴侣对世俗青年成婚风险替代系数 κ_AI（2027–2050）",
+      "unit": "dimensionless",
+      "baseline_2026": 0.065,
+      "p20": 0.1,
+      "p50": 0.18,
+      "p80": 0.32,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.7,
+        "L": 1.0,
+        "E": 1.5
+      },
+      "source_ref": "D6 ai_marriage_subst_coeff",
+      "evidence": "E"
+    },
+    {
+      "id": "S17_tfr_secular_post_transition",
+      "domain": "D6",
+      "name": "世俗都市核心人口有效 TFR（2027–2077）",
+      "unit": "births/woman",
+      "baseline_2026": 1.18,
+      "p20": 0.82,
+      "p50": 1.18,
+      "p80": 1.42,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 tfr_secular_post_trans",
+      "evidence": "A",
+      "reconciliation": "RC04"
+    },
+    {
+      "id": "S18_tfr_fundamentalist_enclave",
+      "domain": "D6",
+      "name": "高生育宗教保守/抗拒技术共同体 TFR_F",
+      "unit": "births/woman",
+      "baseline_2026": 4.85,
+      "p20": 4.2,
+      "p50": 4.85,
+      "p80": 5.8,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 tfr_fundamentalist_enclave",
+      "evidence": "A"
+    },
+    {
+      "id": "S19_cultural_retention_rho",
+      "domain": "D6",
+      "name": "高生育共同体成年文化留存率 ρ_F",
+      "unit": "fraction",
+      "baseline_2026": 0.845,
+      "p20": 0.76,
+      "p50": 0.845,
+      "p80": 0.895,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 cultural_retention_rho",
+      "evidence": "A"
+    },
+    {
+      "id": "S20_gen_length_ratio",
+      "domain": "D6",
+      "name": "代际间隔比 G_F/G_S",
+      "unit": "ratio",
+      "baseline_2026": 0.765,
+      "p20": 0.72,
+      "p50": 0.765,
+      "p80": 0.82,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 gen_length_ratio_GF_GS",
+      "evidence": "A"
+    },
+    {
+      "id": "S21_fund_pop_share_2026",
+      "domain": "D6",
+      "name": "高生育抗拒技术/原教旨群体占后转型社会人口",
+      "unit": "fraction",
+      "baseline_2026": 0.04,
+      "p20": 0.03,
+      "p50": 0.04,
+      "p80": 0.05,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 p_F(t0)",
+      "evidence": "A"
+    },
+    {
+      "id": "S22_fund_youth_share_2077",
+      "domain": "D6",
+      "name": "2077 高生育传统派占 <25 岁青年比例",
+      "unit": "fraction",
+      "baseline_2026": 0.07,
+      "p20": 0.16,
+      "p50": 0.316,
+      "p80": 0.534,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 youth_share_fund_2077 (Leslie 18-group)",
+      "evidence": "D"
+    },
+    {
+      "id": "S23_amish_doubling_time",
+      "domain": "D6",
+      "name": "阿米什人口翻倍周期",
+      "unit": "years",
+      "baseline_2026": 20.7,
+      "p20": 20.0,
+      "p50": 20.7,
+      "p80": 21.25,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 §3.3 (3.35%/yr; 2000→2025 +131%)",
+      "evidence": "A"
+    },
+    {
+      "id": "S24_cradle_share_doubling_time",
+      "domain": "X",
+      "name": "高生育群体人口份额翻倍周期（TFR_S 1.18 vs r_F 3.35%）",
+      "unit": "years",
+      "baseline_2026": 13.7,
+      "p20": 11.5,
+      "p50": 13.7,
+      "p80": 17.5,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "derived: r_S=ln(1.18/2·0.985)/32=−1.70%; Δr=5.05%",
+      "evidence": "D",
+      "reconciliation": "RC04"
+    },
+    {
+      "id": "S25_inst_legal_lag",
+      "domain": "D6",
+      "name": "重大算法/神经技术冲击到成文法定型滞后",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 5.5,
+      "p50": 8.5,
+      "p80": 14.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 inst_legal_lag_years",
+      "evidence": "A"
+    },
+    {
+      "id": "S26_withdrawal_rate",
+      "domain": "D6",
+      "name": "劳动年龄人口极端社会退缩比例",
+      "unit": "fraction",
+      "baseline_2026": 0.0205,
+      "p20": 0.02,
+      "p50": 0.048,
+      "p80": 0.115,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.8,
+        "L": 1.0,
+        "E": 1.5
+      },
+      "source_ref": "D6 hikikomori_withdrawal_rate",
+      "evidence": "E"
+    },
+    {
+      "id": "S27_sycophancy_delusion_rate",
+      "domain": "D6",
+      "name": "无反奉承约束模型对妄想的顺从强化率",
+      "unit": "fraction",
+      "baseline_2026": 0.49,
+      "p20": 0.32,
+      "p50": 0.49,
+      "p80": 0.65,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 sycophancy_delusion_val_rate; KCL 2026-09",
+      "evidence": "A"
+    },
+    {
+      "id": "S28_legal_personhood_LP_2026",
+      "domain": "D6",
+      "name": "AI 法律主体阶梯 L_P（0–4）",
+      "unit": "ordinal",
+      "baseline_2026": 1.5,
+      "p20": 1.0,
+      "p50": 1.5,
+      "p80": 1.5,
+      "distribution": "fixed",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 §4.2 table 4.2",
+      "evidence": "A"
+    },
+    {
+      "id": "S29_year_LP2_registered_agent",
+      "domain": "D6",
+      "name": "法定受限电子代理（L_P=2）普及年份",
+      "unit": "year",
+      "baseline_2026": null,
+      "p20": 2031,
+      "p50": 2034,
+      "p80": 2038,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "additive_shift",
+        "S": 4,
+        "L": 0,
+        "E": -2
+      },
+      "source_ref": "D6 table 4.2 (P50 2031–2038)",
+      "evidence": "E"
+    },
+    {
+      "id": "S30_school_phone_ban_share_2026",
+      "domain": "D6",
+      "name": "实施全国性校园手机禁令教育体系占比",
+      "unit": "fraction",
+      "baseline_2026": 0.58,
+      "p20": 0.55,
+      "p50": 0.58,
+      "p80": 0.61,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 §4.3 UNESCO GEM 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "S31_haz_epistemic_gridlock",
+      "domain": "D6",
+      "name": "宪政共识死锁 hazard（当 TC*>2.8 且信任<42）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.08,
+      "p50": 0.13,
+      "p80": 0.18,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D6 GR_EPISTEMIC_GRIDLOCK",
+      "evidence": "E"
+    },
+    {
+      "id": "S32_haz_autonomous_cartel_crash",
+      "domain": "D6",
+      "name": "自主代理链上金融闪崩 hazard（2028–2040）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.02,
+      "p50": 0.04,
+      "p80": 0.06,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.5,
+        "L": 1.0,
+        "E": 1.5
+      },
+      "source_ref": "D6 BS_AUTONOMOUS_CARTEL_CRASH",
+      "evidence": "J"
+    },
+    {
+      "id": "S33_haz_algorithmic_cult",
+      "domain": "D6",
+      "name": "算法先知/螺旋主义大规模现实动员 hazard（2030–2055）",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.015,
+      "p50": 0.03,
+      "p80": 0.045,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "multiplier",
+        "S": 0.6,
+        "L": 1.0,
+        "E": 1.5
+      },
+      "source_ref": "D6 BS_ALGORITHMIC_CULT_MOBILIZATION",
+      "evidence": "J"
+    },
+    {
+      "id": "H01_tau_diff_ai",
+      "domain": "D7",
+      "name": "存量 AI 制度扩散时间常数",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 12.0,
+      "p50": 18.0,
+      "p80": 26.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-01",
+      "evidence": "A"
+    },
+    {
+      "id": "H02_d_inst_2026",
+      "domain": "D7",
+      "name": "AI 深度工作流嵌入度（2026）",
+      "unit": "fraction",
+      "baseline_2026": 0.1,
+      "p20": 0.08,
+      "p50": 0.1,
+      "p80": 0.12,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §1.4",
+      "evidence": "A"
+    },
+    {
+      "id": "H03_us_firm_ai_production_use",
+      "domain": "D7",
+      "name": "美国企业在生产中使用 AI 比例（BTOS）",
+      "unit": "fraction",
+      "baseline_2026": 0.25,
+      "p20": 0.23,
+      "p50": 0.25,
+      "p80": 0.27,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §1.1 Census BTOS / Anthropic Dec 2026",
+      "evidence": "A"
+    },
+    {
+      "id": "H04_jcurve_crossing_time",
+      "domain": "D7",
+      "name": "生产力 J-曲线跨零时长",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 5.0,
+      "p50": 7.5,
+      "p80": 11.5,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-02",
+      "evidence": "A"
+    },
+    {
+      "id": "H05_jcurve_trough_depth",
+      "domain": "D7",
+      "name": "J-曲线年化 TFP 统计凹谷深度",
+      "unit": "pp/yr",
+      "baseline_2026": null,
+      "p20": -0.65,
+      "p50": -0.35,
+      "p80": -0.15,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-03",
+      "evidence": "A"
+    },
+    {
+      "id": "H06_intangible_multiplier",
+      "domain": "D7",
+      "name": "互补无形资本乘数 κ_U",
+      "unit": "USD/USD",
+      "baseline_2026": null,
+      "p20": 4.0,
+      "p50": 7.0,
+      "p80": 10.0,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-04",
+      "evidence": "A"
+    },
+    {
+      "id": "H07_perez_turning_duration",
+      "domain": "D7",
+      "name": "Perez 转折期/泡沫出清时长",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 3.0,
+      "p50": 7.0,
+      "p80": 13.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-05",
+      "evidence": "A"
+    },
+    {
+      "id": "H08_engels_pause_duration",
+      "domain": "D7",
+      "name": "无制度干预恩格斯停顿持续时长",
+      "unit": "years",
+      "baseline_2026": 47,
+      "p20": 30,
+      "p50": 45,
+      "p80": 60,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-06 (1979–2026 已 47 年)",
+      "evidence": "A"
+    },
+    {
+      "id": "H09_wage_output_elasticity_pause",
+      "domain": "D7",
+      "name": "停顿期实际工资对人均产出弹性",
+      "unit": "dimensionless",
+      "baseline_2026": 0.28,
+      "p20": 0.2,
+      "p50": 0.3,
+      "p80": 0.45,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-07",
+      "evidence": "A"
+    },
+    {
+      "id": "H10_top1_income_reform_threshold",
+      "domain": "D7",
+      "name": "触发制度重构的 Top1% 收入份额阈值",
+      "unit": "fraction",
+      "baseline_2026": 0.205,
+      "p20": 0.2,
+      "p50": 0.235,
+      "p80": 0.28,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-08 (US now ~20–21%)",
+      "evidence": "A"
+    },
+    {
+      "id": "H11_reform_lag",
+      "domain": "D7",
+      "name": "制度重构立法与实施滞后",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 8.0,
+      "p50": 15.0,
+      "p80": 28.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-09",
+      "evidence": "A"
+    },
+    {
+      "id": "H12_mu0_elite_mobility",
+      "domain": "D7",
+      "name": "SDT 精英向上流动响应系数 μ0",
+      "unit": "1/yr",
+      "baseline_2026": null,
+      "p20": 0.015,
+      "p50": 0.045,
+      "p80": 0.1,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-10",
+      "evidence": "A"
+    },
+    {
+      "id": "H13_theta_rad",
+      "domain": "D7",
+      "name": "反精英激进化弹性 θ_rad",
+      "unit": "dimensionless",
+      "baseline_2026": null,
+      "p20": 0.95,
+      "p50": 1.45,
+      "p80": 2.1,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-11",
+      "evidence": "A"
+    },
+    {
+      "id": "H14_sfd_us_2026",
+      "domain": "D7",
+      "name": "美国国家财政压力项 SFD=y·(1−T)",
+      "unit": "dimensionless",
+      "baseline_2026": 0.84,
+      "p20": 0.75,
+      "p50": 0.84,
+      "p80": 1.04,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-12",
+      "evidence": "A",
+      "reconciliation": "RC03"
+    },
+    {
+      "id": "H15_crisis_duration",
+      "domain": "D7",
+      "name": "结构-人口危机中位持续时长",
+      "unit": "years",
+      "baseline_2026": null,
+      "p20": 12.0,
+      "p50": 22.0,
+      "p80": 35.0,
+      "distribution": "log_split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-13 CrisisDB",
+      "evidence": "A"
+    },
+    {
+      "id": "H16_p_exit_A_peaceful_reform",
+      "domain": "D7",
+      "name": "高 PSI 危机→和平制度重构概率",
+      "unit": "probability",
+      "baseline_2026": null,
+      "p20": 0.1,
+      "p50": 0.25,
+      "p80": 0.4,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-14 / §5.3 exit A",
+      "evidence": "A"
+    },
+    {
+      "id": "H17_p_exit_B_chronic_authoritarian",
+      "domain": "D7",
+      "name": "高 PSI 危机→慢性撕裂/威权/碎片化概率",
+      "unit": "probability",
+      "baseline_2026": null,
+      "p20": 0.4,
+      "p50": 0.55,
+      "p80": 0.7,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §5.3 exit B",
+      "evidence": "A"
+    },
+    {
+      "id": "H18_p_exit_C_collapse_war",
+      "domain": "D7",
+      "name": "高 PSI 危机→崩溃/内战/热战概率",
+      "unit": "probability",
+      "baseline_2026": null,
+      "p20": 0.1,
+      "p50": 0.2,
+      "p80": 0.3,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §5.3 exit C",
+      "evidence": "A"
+    },
+    {
+      "id": "H19_p_hegemonic_war_50y",
+      "domain": "D7",
+      "name": "50 年霸权更替全面热战概率",
+      "unit": "probability",
+      "baseline_2026": null,
+      "p20": 0.1,
+      "p50": 0.2,
+      "p80": 0.35,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-15",
+      "evidence": "A",
+      "reconciliation": "RC06"
+    },
+    {
+      "id": "H20_p_hybrid_clash_50y",
+      "domain": "D7",
+      "name": "50 年有限武装/代理/脱钩危机概率",
+      "unit": "probability",
+      "baseline_2026": null,
+      "p20": 0.45,
+      "p50": 0.6,
+      "p80": 0.75,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 P7-16",
+      "evidence": "A",
+      "reconciliation": "RC06"
+    },
+    {
+      "id": "H21_elite_share_e_2026",
+      "domain": "D7",
+      "name": "精英候补人口比例 e",
+      "unit": "fraction",
+      "baseline_2026": 0.12,
+      "p20": 0.1,
+      "p50": 0.12,
+      "p80": 0.14,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §5.3 e(2026)≈0.12",
+      "evidence": "E"
+    },
+    {
+      "id": "H22_beta_psi",
+      "domain": "D7",
+      "name": "危机风险率对 PSI 的弹性 β_Ψ",
+      "unit": "dimensionless",
+      "baseline_2026": null,
+      "p20": 0.45,
+      "p50": 0.65,
+      "p80": 0.85,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §5.3",
+      "evidence": "E"
+    },
+    {
+      "id": "H23_kappa_50yr_cycle",
+      "domain": "D7",
+      "name": "50 年父子周期振幅 κ50",
+      "unit": "dimensionless",
+      "baseline_2026": null,
+      "p20": 0.15,
+      "p50": 0.225,
+      "p80": 0.3,
+      "distribution": "split_normal",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §5.3",
+      "evidence": "E"
+    },
+    {
+      "id": "H24_us_top1_equity_share",
+      "domain": "D7",
+      "name": "美国 Top1% 持有非养老金企业股权份额（Fed DFA 2026Q2）",
+      "unit": "fraction",
+      "baseline_2026": 0.509,
+      "p20": 0.505,
+      "p50": 0.509,
+      "p80": 0.513,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 §3.3",
+      "evidence": "A"
+    },
+    {
+      "id": "H25_union_density_us_2024",
+      "domain": "D7",
+      "name": "美国工会密度",
+      "unit": "fraction",
+      "baseline_2026": 0.099,
+      "p20": 0.097,
+      "p50": 0.099,
+      "p80": 0.101,
+      "distribution": "beta",
+      "regime_modifiers": {
+        "type": "invariant"
+      },
+      "source_ref": "D7 table 2.1",
+      "evidence": "A"
+    }
+  ]
+}
