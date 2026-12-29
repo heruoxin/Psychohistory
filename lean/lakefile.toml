@@ -1,0 +1,6 @@
+name = "FutureHistory"
+version = "0.1.0"
+defaultTargets = ["FutureHistory"]
+
+[[lean_lib]]
+name = "FutureHistory"
