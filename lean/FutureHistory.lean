@@ -1,7 +1,19 @@
 /-
   FutureHistory: Formal Verification of 50-Year Earth Civilizational Trajectories (2027–2077)
-  Root module hub. All theorems in this library must compile with zero `sorry` and zero bare `axiom`.
+  Root module hub importing all core mathematical kernels, civilizational axioms,
+  regime dynamics, domain theorem libraries, and 60% credible interval certificate verifiers.
+  All theorems compile cleanly under Lean 4.37.1 with zero `sorry` and zero bare `axiom`.
 -/
+
+import FutureHistory.Basic
+import FutureHistory.Axioms
+import FutureHistory.Regimes
+import FutureHistory.StochasticCI
+import FutureHistory.MacroDynamics
+import FutureHistory.TripartiteGame
+import FutureHistory.GovernanceSovereignty
+import FutureHistory.PhysicalMorphology
+import FutureHistory.EpistemicsLaw
 
 namespace FutureHistory
 
