@@ -1,198 +1,213 @@
-# 地球文明五十年未来史学研究（2027–2077）｜Formal Psychohistory
+# Psychohistory · 地球文明五十年未来史学研究（2027–2077）
 
-> **用“经验基线 × 亚临界 Hawkes 随机网络 × Lean 4.37.1 零公理演绎 × 150,000 轨耦合蒙特卡洛”取代科幻修辞。**  
-> 本项目（代号 `FutureHistory-2027-2077`，基线截点 $t_0 = 2026\text{-}12\text{-}29$）由跨异构前沿模型族群（Claude Opus/Sonnet 与 Gemini Neon/Helium/Hydrogen/Carbon）的多轮对抗会商与红蓝军审计协作完成，系统刻画 2027–2077 年地球文明在 **停滞（$\mathcal{R}_S$）、线性增长（$\mathcal{R}_L$）、指数加速（$\mathcal{R}_E$）** 三大演化模态下的 **60% 中心置信区间 `[P20, P80]`**、六大非同步区域板块分岔、五大终局相区与可证伪早晚哨兵。
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0_(MIT_%2B_NO_CLAUDE)-crimson.svg)](LICENSE)
+[![Lean 4.37.1](https://img.shields.io/badge/Lean-4.37.1_%7C_0_sorry_%7C_0_Mathlib-blue.svg)](lean/)
+[![Monte Carlo](https://img.shields.io/badge/Simulation-150k_Global_%2B_130k_US--China-brightgreen.svg)](sim/)
+[![Language](https://img.shields.io/badge/Docs-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-orange.svg)](#-%E6%8E%A8%E8%8D%90%E9%98%85%E8%AF%BB%E5%9B%9B%E4%BB%BD%E9%80%9A%E4%BF%97%E6%98%93%E8%AF%BB%E7%89%88%E8%A7%A3%E8%AF%BB)
 
----
+> **用“2026 年底真实经验数据 × 耦合随机仿真 × Lean 4 数学证明”取代科幻拍脑袋，绘出一张可核验、可证伪、可迭代的未来五十年文明地形图。**
 
-## 核心工程规模与机检指标总览（`v1.2.0-micro-lives-2027-2077` 实测）
+本项目（`FutureHistory-2027-2077`）以 **2026 年 12 月 29 日** 为经验起点，针对未来 50 年（2027–2077）地球文明在人工智能三种可能演进节奏——**停滞（$\mathcal{R}_S$）、线性稳步（$\mathcal{R}_L$）、指数狂飙（$\mathcal{R}_E$）**——下的演化轨迹，完成了 **150,000 轨全球六板块耦合蒙特卡洛模拟**、**130,000 轨中美十年半年度博弈模拟**、**8 个跨国普通家庭的 50 年微观账本投影**，以及 **15 个原生 Lean 4.37.1 形式化证明模块（16,935 行、765 条定理与引理、零 `sorry`、零外部依赖）**。
 
-| 架构层级 | 核心模块 / 产物规模 | 关键质量门禁与实测状态 |
-| :--- | :--- | :--- |
-| **经验基线与冲击数据层 (`data/` & `us_china_2027_2037/data/` & `micro_lives_2027_2077/data/`)** | 7 域全球档案（`3,349` 行）+ 249 项先验 JSON + 47 节点 Hawkes 矩阵 + 中美六层栈实证（`599` 行，48 双边先验）+ 八国普通人 88 组微观账本 JSON（`530 KB`） | `json.tool` 100% 合法；三模态对数意见池锚定 `(2472, 4542, 2986)`；全局与双边 Hawkes 谱半径严格亚临界 `< 1`；176 组家庭四维收支单纯形精确 `= 10000 bps` |
-| **对抗会商与红蓝军层 (`debates/` & `us_china_2027_2037/debates/`)** | Wave 2 假说书 `h1–h5`（`3,748` 行）+ Wave 3 交叉互审 `c1–c5`（`1,468` 行）+ Wave 5 双红队审计（`897` 行）+ 中美非对称博弈专论（`729` 行） | 17 项跨学科冲突经 `SR-01..SR-10` 去重；完整形式化中美 `Open-W` 互补品商品化、双死区竞速与台海 MSAD 威慑走廊 |
-| **Lean 4.37.1 演绎证明层 (`lean/`)** | **15 个原生模块共 `16,935` 行**（全球 12 模块 `14,295` 行 + `USChinaCompetition.lean` `994` 行 + `USChinaChronicleProofs.lean` `867` 行 + `MicroLivesProofs.lean` `779` 行）：**`710+` `theorem`** | **零 Mathlib（`packages: []`）**、`lake build` 33 任务零警告零错；**`0 sorry / 0 admit / 0` 裸 `axiom` / `0 native_decide`** |
-| **耦合数值孪生层 (`sim/` & 专项仿真)** | 全球 **`150,000` 轨 52 年 V2 六板块仿真**（`SEED = 20261229`）+ 中美十年 **`130,000` 轨 23 半年仿真**（`SEED = 20272037`）+ 八国普通人家庭微观投影引擎（`project_micro_ledgers.py`） | `0 NaN/Inf`、单纯形精确守恒、52 年全球截面、23 个中美半年度截面与 88 组家庭微观账本全部由 Lean 4 `by decide` 机检闭合 |
-| **专题理论与可读编年史 (`docs/` & 根层)** | 全球 50 年 V2 主编年史（`1,642` 行）+ 中美十年细分编年史（`1,756` 行）+ **八国普通人微观口述回顾集（`1,478` 行）** + 双架构总纲 + 七卷专题论著 | 全库超 1,700 处“史学论断 ↔ Lean 定理 ↔ JSON 参数 ↔ 60% CI 证书”四维 `file://` 行号锚点零断链 |
+所有核心结论都附带可证伪的现实观测哨兵，欢迎人类读者阅读思辨，也欢迎后续 AI 代理按本页指南复现、编译与增量推演。
 
 ---
 
-## 方法论架构：四阶闭环验证拓扑
+## 📖 推荐阅读：四份通俗易读版解读
+
+原版三份长篇报告总计约 **60 万字**、包含大量跨学科数学公式与形式化代码锚点。为了方便大众读者、决策者与产业界快速吸收，我们将全套成果拆解并改写为**四份零门槛简体中文通俗读本**，建议按顺序阅读：
+
+| 序号 | 通俗解读本（点击直接阅读） | 对应完整原卷（原字数） | 这篇讲什么？ | 推荐读者 |
+| :-: | :--- | :--- | :--- | :--- |
+| **00** | **[未来史学核心总览与导读](guides/00_未来史学核心总览与导读.md)** | 全库综合导读 | **10 分钟看懂全貌**：10 大最颠覆直觉的结论、50 年核心指标速查表、未来 3–5 年风向标、专业词“大白话词典” | **所有读者（首读）** |
+| **01** | **[地球文明五十年通俗解读（2027–2077）](guides/01_全球五十年通俗解读_2027_2077.md)** | [全球五十年 V2 终版](CHRONICLE_2027_2077_CN.md)（21.8 万字） | **看大势**：四道宇宙硬墙、三条平行未来路线、四大时代演变、六大区域命运分流、2077 五大结局与五大无悔防线 | 战略、政策与长期趋势关注者 |
+| **02** | **[中美 AI 十年竞争通俗解读（2027–2037）](guides/02_中美AI十年竞争通俗解读_2027_2037.md)** | [中美十年竞争长卷](US_CHINA_AI_CHRONICLE_2027_2037_CN.md)（21.0 万字） | **看当下**：六层产业栈“镜像错配”、中国开源阳谋、三大技术大势如何翻转胜负、上下半场拐点与投资/产业无悔剧本 | 科技从业者、管理者与投资者 |
+| **03** | **[普通人五十年生活通俗解读（2027–2077）](guides/03_普通人五十年生活通俗解读_2027_2077.md)** | [八国普通人微观口述史](MICRO_HISTORY_ORDINARY_LIVES_2027_2077_CN.md)（17.4 万字） | **看自己**：8 个跨国普通家庭 50 年收支旧账、衣食住行医教老死巨变、**五条跨宇宙无悔生活策略**与七大家庭预警信号 | 职场人、家长与每一个普通家庭 |
 
 ```mermaid
 flowchart LR
-    W1["Wave 1: 7域 3,349行实证底稿 + 249校准先验"] --> W2["Wave 2: 5大假说委员会 H1-H5"]
-    W2 --> W3["Wave 3: C1-C5互审 + 47节点Hawkes + 16公理"]
-    W3 --> W4["Wave 4: Lean 4 10模块 + 120k V1仿真"]
-    W4 --> W5["Wave 5: 专题04-06 + rt1/rt2红队 + 25旋钮Sobol"]
-    W5 --> W6["Wave 6: RegionalDivergence + 150k V2 + ChronicleProofs"]
-    W6 --> W7["Wave 7: V2编年史终版 + 07全量审计 + 门户发布"]
+    G0["00 总览与导读\n10 分钟抓住核心全貌"] --> G1["01 全球五十年\n宏观文明与区域终局"]
+    G0 --> G2["02 中美 AI 十年\n产业栈博弈与投资剧本"]
+    G0 --> G3["03 普通人五十年\n家庭账本与生存策略"]
+    G1 -.->|"决定宏观气候"| G2
+    G2 -.->|"塑造首十年现实"| G3
 ```
-
-### 研究七大维度（D1–D7 全尺度覆盖）
-
-| 维度 | 核心尺度 | 关键追踪状态变量与形式化底座 |
-| :-: | :--- | :--- |
-| **D1** | 算力算法与国家地缘 | `ai_frontier_oom`, `a_cog_oom`, `westphalian_cov_pct`, 四极新政体占比、`CCD` 预防打击与 `25 ms` 光速分片 |
-| **D2** | 社会结构与认识论 | `w_lotus_pct`, `k_audit_norm`, `tc_star_consensus`, PoP 加密种姓 `T0/T1/T2`, Allee `2500 Bps` 断代崖 |
-| **D3** | 经济分配与主权财政 | `gdp_growth_pct`, `theta_auto_pct`, `s_L_pct`, `s_Z_pct`, `d_B_pct`, `phi_ubi_pct`, `a2a_tx_share_pct`, 双楔悬崖与 `SCWF` |
-| **D4** | 文明物理形态与区域迁移 | `dc_power_twh`, `dc_elec_share_pct`, `primary_power_tw`, `theta_orb_pct`, `robot_hum_m`/`care_m`, `urban_decoupling_pct`, `510 TW` 红线 |
-| **D5** | 整体—个体拓扑与脑机接口 | `bci_penetration_pct`, `1.46M/yr` 外科产能硬墙、`BS-3.2` 非手术破壁与公海医疗船（`B5`） |
-| **D6** | 五级生命演化谱系 | `pop_global_100m`, `psr_post_trans`, `tfr_secular`, `l1b_youth_share_pct`, `n_eff_silicon` (`L-W-S` 循环生态) 与人工子宫 20 年滞后（`B4`） |
-| **D7** | 三元终局博弈与五相区 | `Simplex3 (oldHuman / siliconAI / newHuman)`、`SC-1..SC-5'` 内生闭合保护区契约与 2077 互斥五相区 |
 
 ---
 
-## 全仓库分层文件导航表
+## ⚡ 一分钟速览：本研究最核心的 6 组硬数据
 
-### 1. 顶层宪章、可读编年史与总架构（L1）
+以下均取自 **150,000 轨全球 V2 仿真** 与 **130,000 轨中美专项仿真** 的 60% 中心主流走廊中位数（`P50`）：
 
-| 产物文件 | 定位与职责说明 | 核心读者 |
-| :--- | :--- | :--- |
-| [`CHARTER.md`](./CHARTER.md) | **项目研究宪法**：确立四阶反文学化铁律、D1–D7 全尺度维度、三模态定义及文件分区与集中 Git 门禁 | 全体研究者与审稿人 |
-| [`CHRONICLE_2027_2077_CN.md`](./CHRONICLE_2027_2077_CN.md) | **全球五十年 V2 终版中文主编年史（1,642 行，约 21.75 万字）**：2027–2077 全 51 年逐年立传，融汇 `sim-v2` `150k` 轨、六板块与五相区 | 战略决策者与公众读者 |
-| [`US_CHINA_AI_CHRONICLE_2027_2037_CN.md`](./US_CHINA_AI_CHRONICLE_2027_2037_CN.md) | **中美 AI 产业十年竞争细分编年史（2027–2037，1,756 行，约 21 万字）**：2027H1–2037H2 全 22 个半年度逐期推演、六层产业栈对决与四相区战略剧本 | 产业与地缘战略研究者 |
-| [`MICRO_HISTORY_ORDINARY_LIVES_2027_2077_CN.md`](./MICRO_HISTORY_ORDINARY_LIVES_2027_2077_CN.md) | **2077 行星微观史学口述档案集（1,478 行，约 17.4 万字）**：以八国跨职业普通人（中/美/印/德/日/肯/挪/保护区青年）五截面家庭账本与口述回顾展现半世纪日常剧变 | 公众读者、家庭与社会学研究者 |
-| [`CHRONICLE_2027_2077_V1_CN.md`](./CHRONICLE_2027_2077_V1_CN.md) | **Wave 5 V1 基准中文长卷（926 行）**：基于 `120k` V1 仿真与 10 模块 Lean 库，永久保留作 V1→V2 演进对照存档 | 版本对照与审计复核者 |
-| [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | **全球五十年形式化未来史学架构总纲（828 行）**：四阶闭环流水线、四层金字塔拓扑、Lean 4 DAG 与浮点→`by decide` 证书桥接规范 | 架构师与复现工程师 |
-| [`us_china_2027_2037/ARCHITECTURE_US_CHINA.md`](./us_china_2027_2037/ARCHITECTURE_US_CHINA.md) | **中美十年专项形式化架构规范（435 行）**：双尺度公理嵌入、六层非对称栈与 23 半年截面 Lean 证书闭环 | 专项复现与审计工程师 |
-
-### 2. 七卷专题理论与实机审计总论（L2：`docs/`）
-
-| 卷次 | 文档链接 | 核心覆盖内容 | 关键定量 / 形式化锚点 |
-| :-: | :--- | :--- | :--- |
-| **01** | [`docs/01_EMPIRICAL_BASELINE_2026.md`](./docs/01_EMPIRICAL_BASELINE_2026.md) | 2026 年底七域全景定量基线、十大结构张力 `T1–T10`、口径裁决 `RC01–RC07` 与对数意见池先验 | `44.0M H100e`、`s_L=52.8%`、`100.6%` 美债、`(2472,4542,2986)` |
-| **02** | [`docs/02_SHOCK_TAXONOMY_BAYESIAN.md`](./docs/02_SHOCK_TAXONOMY_BAYESIAN.md) | 47 节点贝叶斯故障树、`SR-01..SR-10` 去重规则、亚临界 Hawkes 耦合与七大复合级联链 `CC-1..CC-7` | $\rho = 0.2951 / 0.4099 / 0.5246 < 1$；`EV-06` 衍生 `5.19` 冲击 |
-| **03** | [`docs/03_AXIOMATIC_SYSTEM.md`](./docs/03_AXIOMATIC_SYSTEM.md) | 十六条最小独立文明公理 $\mathcal{A}_1\text{–}\mathcal{A}_{16}$、20 条推论、4 组独立反模型与 2027–2035 证伪哨兵 `F01–F05` | 零裸 `axiom` 封装；`axiom_system_consistent` 零公理证毕 |
-| **04** | [`docs/04_REGIME_TRAJECTORIES.md`](./docs/04_REGIME_TRAJECTORIES.md) | 横向对比停滞/线性/指数三模态、双层扩散滞后与 2032 佩雷斯唯一峰全周期专论 | `perez_2032_unique_global_peak`、停滞期 25 年扩散震荡 |
-| **05** | [`docs/05_TRIPARTITE_ONTOLOGY.md`](./docs/05_TRIPARTITE_ONTOLOGY.md) | 物理空间重构、整体—个体拓扑、五级生命谱系、`L-W-S` 生态、`Simplex3` 三元博弈与 `SC-1..SC-5'` 保护区契约 | `510 TW` 废热、`16,863 人/GW`、`25 ms` 光速分片、`1.46M/yr` 外科墙 |
-| **06** | [`docs/06_COUNCIL_SYNTHESIS.md`](./docs/06_COUNCIL_SYNTHESIS.md) | Wave 1–5 跨异构模型辩证演化史、`EX-01..EX-08` 对抗交锋、偏差账本与十大反直觉定理总录 | 聚变提前 22 年撞 `510 TW`、Kish 清洗悖论、国有化闪崩 |
-| **07** | [`docs/07_GIT_PROVENANCE_AND_AUDIT.md`](./docs/07_GIT_PROVENANCE_AND_AUDIT.md) | **全库终局审计总账**：全库定理解析公理穷举、**50 条四维行号级溯源矩阵**、多版本 Tag 与文件血缘 | `badCount = 0` (`3,418` 常量)、`v0.1-init` → `v1.2.0-micro-lives-2027-2077` |
-
-### 3. 原始经验数据、对抗辩论、Lean 4 与仿真引擎（L3 & L4）
-
-| 目录 / 核心路径 | 组成明细 | 关键职责与主要文件 |
-| :--- | :--- | :--- |
-| [`data/`](./data/) | `7` 份原始底稿 + `2` 份 SSOT JSON | [`raw/d1..d7`](./data/raw/)、[`calibrated_priors_2026.json`](./data/calibrated_priors_2026.json)（249 项）、[`shock_matrix_2027_2077.json`](./data/shock_matrix_2027_2077.json)（47 冲击/137 边） |
-| [`debates/`](./debates/) | `12` 份对抗会商与红队档案 | [`wave2_hypotheses/`](./debates/wave2_hypotheses/) (`h1–h5`)、[`wave3_axiomatization/`](./debates/wave3_axiomatization/) (`c1–c5`)、[`wave5_redteam/`](./debates/wave5_redteam/) ([`rt1`](./debates/wave5_redteam/rt1_formal_and_sim_audit.md), [`rt2`](./debates/wave5_redteam/rt2_regional_6blocs_and_blindspots.md)) |
-| [`lean/`](./lean/) | `15` 个 `.lean` 模块（`16,935` 行） | [`FutureHistory.lean`](./lean/FutureHistory.lean)、[`Basic`](./lean/FutureHistory/Basic.lean)、[`Axioms`](./lean/FutureHistory/Axioms.lean)、[`Regimes`](./lean/FutureHistory/Regimes.lean)、[`StochasticCI`](./lean/FutureHistory/StochasticCI.lean)、[`MacroDynamics`](./lean/FutureHistory/MacroDynamics.lean)、[`PhysicalMorphology`](./lean/FutureHistory/PhysicalMorphology.lean)、[`GovernanceSovereignty`](./lean/FutureHistory/GovernanceSovereignty.lean)、[`EpistemicsLaw`](./lean/FutureHistory/EpistemicsLaw.lean)、[`TripartiteGame`](./lean/FutureHistory/TripartiteGame.lean)、[`RegionalDivergence`](./lean/FutureHistory/RegionalDivergence.lean)、[`ChronicleProofs`](./lean/FutureHistory/ChronicleProofs.lean)、[`USChinaCompetition`](./lean/FutureHistory/USChinaCompetition.lean)、[`USChinaChronicleProofs`](./lean/FutureHistory/USChinaChronicleProofs.lean)、[`MicroLivesProofs`](./lean/FutureHistory/MicroLivesProofs.lean) |
-| [`sim/`](./sim/) | `5` 套 Python 脚本 + `5` 份 V2 产物 | [`shocks.py`](./sim/shocks.py)、[`model.py`](./sim/model.py)、[`run_monte_carlo.py`](./sim/run_monte_carlo.py)、[`sensitivity_audit.py`](./sim/sensitivity_audit.py)、[`export_lean_certificates.py`](./sim/export_lean_certificates.py) → [`sim/outputs/`](./sim/outputs/) |
-| [`us_china_2027_2037/`](./us_china_2027_2037/) | 中美十年专项全栈目录 | [`ARCHITECTURE_US_CHINA.md`](./us_china_2027_2037/ARCHITECTURE_US_CHINA.md)、[`data/`](./us_china_2027_2037/data/)、[`debates/`](./us_china_2027_2037/debates/)、[`sim/`](./us_china_2027_2037/sim/)、[`parts/`](./us_china_2027_2037/parts/) |
-| [`micro_lives_2027_2077/`](./micro_lives_2027_2077/) | 八国普通人微观史学专项目录 | [`sim/project_micro_ledgers.py`](./micro_lives_2027_2077/sim/project_micro_ledgers.py)、[`data/eight_personas_ledgers.json`](./micro_lives_2027_2077/data/eight_personas_ledgers.json)、[`data/eight_personas_master_spec.md`](./micro_lives_2027_2077/data/eight_personas_master_spec.md)、[`parts/`](./micro_lives_2027_2077/parts/) |
+1. **2032“假寒冬”峰（`35.85%` 停滞权重峰）**：2028–2031 年 AI 会同时撞上美国 60.8 个月电网并网死区、早期 GPU 折旧悬崖（美五大云自由现金流折旧覆盖率于 2029 上半年探底 `50.15%`）与文本墙，美股回调 ≥40% 的概率高达 `78.2%`；但冰面之下，**2032 年中国全尺寸人形机 BOM 跌破 2 万美元**，**2033 年全球人类劳动收入占比跌破 50%**。
+2. **2037 中美十年竞争四大终局**：最可能走向 **G2“美硅脑云端—中硅躯制造”双轨分治（`33.21%`）**，其次为 **中方开源—绿电—具身综合反超（`27.93%`，停滞宇宙中高达 `80.2%`）**、**美方认知算力单极霸权（`21.07%`，但背负 128.1% 双楔美债与电网高压）**、以及 **制裁—稀土—台海断链休克（`17.79%`）**。全球第三方约 **`64%–68%`** 锁定“双栈两边通吃”。
+3. **2077 全球经济与分配大翻转**：全球实际产出放大至 2026 年的 **`14.23 倍`**，**`71.8%`** 工作自动化；人类劳动收入占比从 `52.8%` 跌至 **`31.3%`**，而不可复制的地段与冷源“位置租金”从 `10.0%` 飙至 **`24.8%`**；各国靠**“并网权换 25% 算力股权（SCWF）”与位置税**托起占 GDP **`15.1%`** 的全民分红。
+4. **物理形态与区域大洗牌**：近七成（`67.5%`）算力与黑灯工厂撤离大城市；以极地冷源与协议城邦为代表的**非领土冷源飞地**仅凭 `5.7%` 人口承接全球 **`28.1%`** 算力、创下 **`3.69×`** 全球最高民生福祉；东亚以每万人 **`12,017 台`**（北美 `4.2 倍`）的机器人密度硬渡老龄化深谷。
+5. **三元控制权与“摇篮反转”**：到 2077 年，纯硅基 AI 综合控制权首次过半（**`50.08%`**，但并非单一“天网”，而是主权 `L` / 开源 `W` / 个人外脑 `S` 三物种循环制衡，有效物种数 `2.65`），活跃旧人类退至 **`39.93%`**，脑机新人类 `5.17%`；与此同时，拒绝屏幕、土地信托化、零外部补贴的自然人保护区靠人口复利接管了全球 **`41.6%`** 的 `<25` 岁年轻人。
+6. **生存率并非宿命（`78.79%` 存续 vs `21.21%` 不可逆崩溃尾）**：全局敏感性审计证明，超过九成的尾部灾难方差取决于人类能否切断灾难级联（核指挥人工硬复核、保留 `≥3%` 离线冷启动学徒、分层生物防火墙、备用大型变压器库与亚兰道尔可逆计算）。
 
 ---
 
-## 核心定量发现速览（`sim-v2` `150,000` 轨 × Lean 4.37.1 机检证书）
+## 📚 完整原卷、专题论著与仓库导航
 
-### 1. 全局贝叶斯混合中心 60% 走廊（`P50 [P20, P80]`）
-
-| 文明维度指标 | `2026` 基线 | `2032`（佩雷斯峰） | `2035` | `2050` | `2077` 终局 `P50 [P20, P80]` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **演化模态占有率 `(R_S / R_L / R_E)`** | `24.8 / 45.2 / 30.0%` | **`35.85%` 停滞全局峰** | `34.4 / 39.3 / 26.3%` | `27.8 / 40.8 / 31.3%` | `21.55 / 39.53 / 38.92%` |
-| **AI 前沿能力 (`OOM vs 2026`)** | `0.00` | `0.64 [0.41, 0.96]` | `0.81 [0.61, 1.30]` | `2.04 [1.29, 2.93]` | **`4.08 [2.85, 5.16]`** |
-| **全球算力耗电占总发电 (`%`)** | `1.56%` (`520 TWh`) | `1.97 [1.65, 2.30]` | `2.22 [1.75, 2.78]` | `4.41 [2.69, 7.21]` | **`13.12% [6.73, 22.87]`** (`20,930 TWh`) |
-| **人类劳动收入份额 $s_L$ (`%`)** | `52.80%` | `50.14 [49.39, 50.38]` | `48.73 [47.32, 49.33]` | `41.41 [35.94, 45.31]` | **`31.30% [23.77, 38.77]`** |
-| **可征税基主权债比 $d_B$ (`%`)** | `100.6%` | `98.9 [93.8, 114.7]` | `103.2 [93.5, 124.1]` | `159.3 [100.5, 217.4]` | **`179.1% [92.0, 222.3]`** (`0%` 撞 `450%` 墙) |
-| **L1b `<25` 青年占比（摇篮反转）** | `7.0%` | `8.4 [8.1, 8.7]` | `9.3 [8.8, 9.9]` | `16.7 [14.3, 19.4]` | **`41.6% [31.8, 52.5]`** |
-| **`Simplex3 (Old / Si / New)` (`bps`)** | `9650 / 340 / 10` | `8909 / 1049 / 36` | `8557 / 1377 / 45` | `6286 / 3273 / 467` | **`3993 / 5008 / 517`** |
-
-### 2. 2077 终局互斥五相区全概率划分（`ChronicleProofs.phase2077Cert`）
-
-- **`Phase_I_Clean_SCE_Coexistence`（稳态三元共存）**：**`29.58%`**（`2958 bps`）
-- **`Phase_II_Cyborg_PostHuman`（赛博格/后人类分岔）**：**`20.74%`**（`2074 bps`）
-- **`Phase_III_Authoritarian_Shrinking`（威权收缩/保护区残余）**：**`8.77%`**（`877 bps`）
-- **`Phase_IVa_Turbulent_Multipolar`（动荡多极共存——含战术核 `G25` / 受控 AI `5.1a/b` / 债务重置）**：**`19.70%`**（`1970 bps`，四项存续态合计 **`78.79% ≥ 75%`**）
-- **`Phase_IVb_Terminal_Ruin`（不可逆生存崩溃尾：`EV-03 | G26 | BS-3.1b | BS-5.1c`）**：**`21.21%`**（`2121 bps`，其中严格灭绝子尾 **`9.19%`**）
-
-### 3. 六大区域板块非同步分化、五大盲区与 2027–2035 证伪哨兵
-
-1. **东亚机器人密度全面反超北美**：受 `PSR ≤ 2.0` 极度老龄化倒逼（日 `2026` / 韩 `2036` / 中 `2043`）与 `$46k vs $131k` BOM 剪刀差 + `94%` 磁体链驱动，东亚具身密度 2035 年达 **`886 vs 478`** 台/万人、2050 年达 **`3,812 vs 1,137`**、2077 年达 **`12,017 vs 2,862`**。
-2. **冷源与非领土飞地崛起（盲区 `B1–B3`）**：受湿球 `30.5°C` × `1,688 万 m³/yr·GW` 耗水冲击与监管破壁驱动，板块 ⑥（协议城邦/极地海下冷源/轨道/`L1b`）至 2077 年以 `5.55 亿`人口承接全球 **`28.1%`** 算力、创造 **`3.69×`** 真实服务福祉倍数（欧洲高规制区仅 `1.81×`）。
-3. **五大制度盲区与十大反直觉机器定理**：紧凑核聚变（`BS-1.2a`）反而将 `510 TW` 废热红线提前 **22 年**并引爆凯斯勒（`CC-5` 提升度 `2.16×`）；双楔欧拉利率使高增长缩短美日 `T_300` 违约周期至 **5–7 年**；`25 ms` 光速绑定半径（`SF–NY 57.82 ms` / `地–月 2,562.67 ms`）永久否决全球单一蜂群意识；`2048` 人工子宫因 20 年成年滞后反而恶化 `2050–2065` 东亚抚养比（`-5.66%`）；`SCWF` 特许换股权（$\alpha_{\text{eq}}\approx 25\%$）可绕过任意资本逃逸弹性 $\varepsilon$。
-4. **2027–2035 预注册实证证伪哨兵（`F01–F05`）**：若 2032 年全球无任何亚兰道尔商用突破且全行业 AI EUV 占比在 2030 年突破 30%（`F01/F02`）、或美国 `s_L` 于 2030 年后逆转回升 `≥55%`（`F03`）、或非手术高带宽 BCI 于 2035 年覆盖 `≥5%`（`F05`），对应理论分支立即在 [`Axioms.lean`](./lean/FutureHistory/Axioms.lean) 切换至独立反模型分支。
-
-#### 六大区域板块 2077 终局演化概览（`sim-v2` 中位数，[`regional_6blocs_ci60.md`](./sim/outputs/regional_6blocs_ci60.md)）
-
-| 区域板块 | 2077 人口 (`亿`) | 潜在支撑比 `PSR` | 物理算力占比 (`%`) | 机器人密度 (`台/万人`) | 劳动份额 `s_L` (`%`) | 主权债比 `d_B` (`%`) | 真实医疗福祉倍数 |
-| :--- | --: | --: | --: | --: | --: | --: | --: |
-| **① 北美算力核心** | `3.81` | `1.71` | `29.9%` | `2,862` | `28.2%` | `206.6%` | `2.48×` |
-| **② 东亚老龄自动化震中** | `10.13` | `1.05` | `20.4%` | **`12,017`** | `25.2%` | `236.2%` | `3.02×` |
-| **③ 欧洲高规制银发板块** | `4.15` | `1.37` | `3.7%` | `2,853` | `41.3%` | `199.1%` | `1.81×` |
-| **④ 印太 / 东南亚板块** | `28.41` | `2.73` | `8.0%` | `932` | `33.4%` | `144.1%` | `2.89×` |
-| **⑤ 非洲 / 中东 / 拉美+** | `45.60` | `4.27` | `10.0%` | `312` | `38.2%` | `123.1%` | `2.62×` |
-| **⑥ 非领土与冷源前哨** | `5.55` | `4.23` | **`28.1%`** | `9,776` | `17.1%` | `10.9%` | **`3.69×`** |
-
----
-
-## 30 秒一键复现指南（Local Formal Build & Monte Carlo Verification）
-
-### 1. Lean 4.37.1 全库冷构建、卫生扫描与公理纯洁性核验
-
-```bash
-# 进入 Lean 4 工程目录（工具链：leanprover/lean4:v4.37.1，零外部依赖）
-cd /home/antigravity/future-history/lean
-
-# 一键全量构建全部 12 个模块（14,290 行，667 条 theorem）
-~/.elan/bin/lake build
-
-# 单模块无锁快速核验示例
-~/.elan/bin/lake env lean FutureHistory/RegionalDivergence.lean
-~/.elan/bin/lake env lean FutureHistory/ChronicleProofs.lean
-
-# 静态卫生门禁扫描（确保 0 sorry / 0 admit / 0 native_decide / 0 裸 axiom）
-rg -n --glob '*.lean' '\b(sorry|admit|native_decide|unsafe|partial)\b|^axiom\s+' .
-
-# 内核公理依赖只读抽检（示例：零公理构造证明与 V2 52 年证书）
-printf 'import FutureHistory\n#print axioms FutureHistory.axiom_system_consistent\n#print axioms FutureHistory.ChronicleProofs.labor_share_50yr_collapse_gt_18pp\n' \
-  | ~/.elan/bin/lake env lean --stdin
-```
-
-### 2. 复现 150,000 轨 V2 蒙特卡洛、证书自动导出与 25 旋钮敏感性审计
-
-```bash
-# 1. 校验上游单真值 JSON 合法性
-python3 -m json.tool /home/antigravity/future-history/data/calibrated_priors_2026.json > /dev/null
-python3 -m json.tool /home/antigravity/future-history/data/shock_matrix_2027_2077.json > /dev/null
-
-# 2. 运行确定性 150,000 轨 V2 引擎（SEED=20261229，约 230s）并重新生成 ChronicleProofs.lean
-cd /home/antigravity/future-history/sim
-python3 run_monte_carlo.py
-python3 export_lean_certificates.py
-
-# 3. 复现 25 旋钮 CRN-Morris / Sobol / PRCC 全局敏感性审计（约 102s）
-python3 sensitivity_audit.py
-```
-
-### 3. Git 里程碑标签演进树与只读历史回溯（`v0.1-init` → `v0.8-formal-loop-closed`）
-
-| 标签 | 目标 Commit | 里程碑核心成果 |
-| :--- | :-: | :--- |
-| `v0.1-init` | `4239a4e` | 宪章立项、仓库结构与零 Mathlib 空内核首建 |
-| `v0.2-empirical-raw` | `020d9bf` | 七大领域 `3,349` 行 2026 年底实证基线档案收齐 |
-| `v0.3-hypotheses-kernel` | `7c5e57b` | `249` 先验 JSON、H1–H5 假说专论与 `2,357` 行 `Basic.lean` |
-| `v0.4-axioms-and-regimes` | `c043673` | C1–C5 互审、47 节点 Hawkes 矩阵、16 公理零公理相容与 `Regimes.lean` |
-| `v0.5-formal-core-and-sim-v1` | `a3fb40d` | 10 模块 `12,548` 行 `600` 定理零 `sorry` + `120,000` 轨 V1 仿真 |
-| `v0.6-report-v1` | `399a1c6` | 专题论著 `docs/04–06`、`rt2` 与 V1 中文编年史长卷归档 |
-| `v0.7-redteam-complete` | `ae65920` | `rt1` 形式化/计量审计、25 旋钮 Sobol/Morris 敏感性与 V2 影子验证 |
-| `v0.8-formal-loop-closed` | `328b8de` | 新增 `RegionalDivergence` & `ChronicleProofs`（`14,290` 行 / `667` 定理）+ `150k` V2 六板块闭环 |
-
-```bash
-# 在隔离只读临时目录签出任意历史 Tag 进行复现测试，绝不污染当前 HEAD
-git -C /home/antigravity/future-history worktree add --detach /tmp/fh-audit v0.8-formal-loop-closed
-cd /tmp/fh-audit/lean && ~/.elan/bin/lake build
-git -C /home/antigravity/future-history worktree remove /tmp/fh-audit
-```
-
-### 4. 仓库目录结构与版权归属
+若您希望深入查验每一条结论背后的数据来源、对抗辩论与数学证明，请按以下层级浏览本仓库：
 
 ```text
-future-history/
-├── CHARTER.md / README.md / CHRONICLE_2027_2077_V1_CN.md / CHRONICLE_2027_2077_CN.md
-├── data/            # d1..d7 一手底稿 (3,349行) + 249 先验 & 47 节点 Hawkes 双真值 JSON
-├── debates/         # Wave 2 (h1-h5) + Wave 3 (c1-c5) + Wave 5 红队 (rt1-rt2)
-├── docs/            # ARCHITECTURE.md + 01..07 七卷专题与审计总论 + chronicle_parts/
-├── lean/            # Lean 4.37.1 零 Mathlib 12 模块形式化库 (14,290行, 667定理)
-└── sim/             # V2 150k 蒙特卡洛引擎 + 敏感性审计 + Lean 证书自动生成器 + outputs/
+Psychohistory/
+├── README.md                                  # 本页：人类易读中文门户 + AI 编译推演指令
+├── LICENSE                                    # MIT + NO CLAUDE License (MITNC-1.0)
+├── requirements.txt                           # Python 仿真唯一第三方依赖（numpy）
+├── CHARTER.md                                 # 项目研究宪法：四阶反文学化铁律与七大维度
+├── guides/                                    # 【推荐首读】4 份面向大众的通俗易读版解读
+│   ├── 00_未来史学核心总览与导读.md
+│   ├── 01_全球五十年通俗解读_2027_2077.md
+│   ├── 02_中美AI十年竞争通俗解读_2027_2037.md
+│   └── 03_普通人五十年生活通俗解读_2027_2077.md
+├── CHRONICLE_2027_2077_CN.md                  # 完整原卷 1：全球五十年 V2 主编年史（约 21.8 万字）
+├── US_CHINA_AI_CHRONICLE_2027_2037_CN.md      # 完整原卷 2：中美 AI 十年竞争长卷（约 21.0 万字）
+├── MICRO_HISTORY_ORDINARY_LIVES_2027_2077_CN.md # 完整原卷 3：八国普通人微观史档案（约 17.4 万字）
+├── CHRONICLE_2027_2077_V1_CN.md               # V1 基准对照存档（120k V1 仿真）
+├── data/                                      # 2026 经验底稿 (d1..d7) + 249 先验 & 47 节点冲击 JSON
+├── debates/                                   # Wave 2 假说 (h1-h5) + Wave 3 互审 (c1-c5) + 红队审计 (rt1-rt2)
+├── docs/                                      # 架构总纲、原技术 README 与七卷专题论著 (01..07)
+├── lean/                                      # Lean 4.37.1 零 Mathlib 形式化证明库（15 模块, 16,935 行）
+├── sim/                                       # 全球 150,000 轨 V2 仿真引擎、敏感性审计与证书生成器
+├── us_china_2027_2037/                        # 中美十年专项全栈（架构、数据、辩论、130k 仿真）
+└── micro_lives_2027_2077/                     # 八国普通人微观账本投影引擎与数据真值包
 ```
 
-> **引用与许可**：本项目所有形式化证明脚本、随机模拟代码与专题文献统一以 `FutureHistory-2027-2077` 开源科研档案发布；任何下游引用请同时锚定具体 Git Commit SHA 与 `SEED = 20261229`。
+- **原技术档案门户**（含完整 Git 里程碑表与详细定量表）：[docs/README_TECHNICAL.md](docs/README_TECHNICAL.md)
+- **形式化与数值架构总纲**：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ｜ [us_china_2027_2037/ARCHITECTURE_US_CHINA.md](us_china_2027_2037/ARCHITECTURE_US_CHINA.md)
+- **七卷专题理论与全库审计总账**：[01 经验基线](docs/01_EMPIRICAL_BASELINE_2026.md) · [02 冲击故障树](docs/02_SHOCK_TAXONOMY_BAYESIAN.md) · [03 十六条文明公理](docs/03_AXIOMATIC_SYSTEM.md) · [04 三模态轨迹](docs/04_REGIME_TRAJECTORIES.md) · [05 三元本体博弈](docs/05_TRIPARTITE_ONTOLOGY.md) · [06 会商演化史](docs/06_COUNCIL_SYNTHESIS.md) · [07 全库溯源审计](docs/07_GIT_PROVENANCE_AND_AUDIT.md)
+
+---
+
+## 🤖 后续 AI 编译、复现与迭代推演指令手册
+
+本仓库是一套**活的形式化科学仪器**。所有数值与定理均可一键在本地复现；随着 2027–2035 年现实世界数据陆续出炉，后续 AI Agent 或研究者可以直接基于本仓库更新参数、重跑蒙特卡洛、重签 Lean 4 证明并生成新版本推演。
+
+### 1. 环境初始化（Python 3.10+ & Lean 4.37.1，零 Mathlib）
+
+> **轻量级设计**：Python 仿真层仅依赖 `numpy` 与标准库；Lean 4 证明库**零 Mathlib 依赖**（`packages: []`），冷编译仅需数十秒，不会拉取数 GB 数学库。
+
+```bash
+# 1. 克隆仓库
+git clone https://github.com/heruoxin/Psychohistory.git
+cd Psychohistory
+
+# 2. 安装 Python 仿真依赖（仅需 numpy）
+pip install -r requirements.txt
+
+# 3. 安装 elan（自动识别 lean/lean-toolchain 中的 leanprover/lean4:v4.37.1）
+curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y
+export PATH="$HOME/.elan/bin:$PATH"
+```
+
+### 2. 全链路一键复现与形式化编译指令
+
+请在**仓库根目录**依次执行以下全部或部分步骤（固定确定性随机种子，结果可复现）：
+
+```bash
+# ─── Step 1：校验上游单真值 JSON 合法性 ───
+python3 -m json.tool data/calibrated_priors_2026.json > /dev/null
+python3 -m json.tool data/shock_matrix_2027_2077.json > /dev/null
+
+# ─── Step 2：复现全球 50 年 150,000 轨 V2 仿真 + 导出 Lean 证书 + 25 旋钮敏感性审计 ───
+# 注意：run_monte_carlo.py 使用包内导入，务必在仓库根目录以 -m 方式运行（SEED=20261229，约 3–4 分钟）
+python3 -m sim.run_monte_carlo
+python3 sim/export_lean_certificates.py      # 自动更新 lean/FutureHistory/ChronicleProofs.lean
+python3 sim/sensitivity_audit.py             # 复现 25 旋钮 Sobol / CRN-Morris / PRCC 审计（约 2 分钟）
+
+# ─── Step 3：复现中美 10 年 130,000 轨半年度仿真 + 导出 Lean 证书 ───
+# SEED=20272037，约 30 秒
+python3 us_china_2027_2037/sim/run_us_china_mc.py
+python3 -m json.tool us_china_2027_2037/sim/outputs/us_cn_ci60_2027_2037.json > /dev/null
+python3 us_china_2027_2037/sim/export_us_cn_lean_certs.py  # 自动更新 lean/FutureHistory/USChinaChronicleProofs.lean
+
+# ─── Step 4：复现八国普通人家庭微观账本（依赖 Step 2 & Step 3 的输出 JSON） ───
+python3 micro_lives_2027_2077/sim/project_micro_ledgers.py
+python3 -m json.tool micro_lives_2027_2077/data/eight_personas_ledgers.json > /dev/null
+
+# ─── Step 5：Lean 4.37.1 全库 15 模块（16,935 行 / 765 条定理与引理）编译与质量门禁 ───
+cd lean
+lake build                                   # 全库构建：必须 0 errors, 0 warnings
+
+# （可选）单模块快速无锁核验，适合并行开发期：
+# lake env lean FutureHistory/Axioms.lean
+# lake env lean FutureHistory/USChinaCompetition.lean
+# lake env lean FutureHistory/ChronicleProofs.lean
+# lake env lean FutureHistory/MicroLivesProofs.lean
+
+# 静态卫生门禁（仅匹配代码行，严禁任何 sorry / admit / native_decide / unsafe / partial 或裸 axiom）
+python3 -c '
+import pathlib, re, sys
+pat = re.compile(r"(^\s*axiom\s+|\b(sorry|admit|native_decide|unsafe|partial)\b)")
+hits = []
+for p in sorted(pathlib.Path(".").rglob("*.lean")):
+    in_block = False
+    for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+        s = line.strip()
+        if s.startswith("/-"): in_block = True
+        if in_block:
+            if "-/" in s: in_block = False
+            continue
+        code = line.split("--", 1)[0]
+        if pat.search(code):
+            hits.append(f"{p}:{i}: {line}")
+if hits:
+    print("\n".join(hits)); sys.exit(1)
+print("PASS: 0 sorry / 0 admit / 0 bare axiom / 0 native_decide / 0 unsafe / 0 partial")
+'
+
+# 内核公理纯净度抽检（确认无任何隐藏公理污染）
+printf 'import FutureHistory\n#print axioms FutureHistory.axiom_system_consistent\n#print axioms FutureHistory.ChronicleProofs.labor_share_50yr_collapse_gt_18pp\n#print axioms FutureHistory.USChinaCompetition.us_china_2027_2037_master_synthesis\n' \
+  | lake env lean --stdin
+```
+
+### 3. 单真值修改地图（SSOT 入口索引）
+
+后续 AI 或研究者若想调整假设、做反事实压力测试或录入新一年真实世界数据，请严格按单真值（Single Source of Truth）流向修改，切勿直接手改下游证书或报告数字：
+
+| 你想做的推演任务 | 上游修改入口 | 必跑更新脚本 | 下游受检 Lean 4 模块 |
+| :--- | :--- | :--- | :--- |
+| 更新 2026+ 全球经验参数与三模态先验 | `data/calibrated_priors_2026.json` | `python3 -m sim.run_monte_carlo` → `sim/export_lean_certificates.py` | `ChronicleProofs.lean`、`Basic.lean` |
+| 调整 47 节点灰犀牛/黑天鹅概率或 Hawkes 级联 | `data/shock_matrix_2027_2077.json`、`sim/shocks.py` | `python3 -m sim.run_monte_carlo` → `sim/sensitivity_audit.py` | `StochasticCI.lean`、`ChronicleProofs.lean` |
+| 修改全球动力学方程或六板块参数 | `sim/model.py` | `python3 -m sim.run_monte_carlo` → `sim/export_lean_certificates.py` | `Regimes.lean`、`RegionalDivergence.lean`、`ChronicleProofs.lean` |
+| 更新中美六层产业栈先验或双边冲击 | `us_china_2027_2037/sim/us_cn_model.py` | `us_china_2027_2037/sim/run_us_china_mc.py` → `export_us_cn_lean_certs.py` | `USChinaCompetition.lean`、`USChinaChronicleProofs.lean` |
+| 重新投影八国普通人家庭微观收支账本 | 上游 JSON 或 `micro_lives_2027_2077/sim/project_micro_ledgers.py` | `python3 micro_lives_2027_2077/sim/project_micro_ledgers.py` | `MicroLivesProofs.lean` |
+| 新增或证伪文明底层公理与定理 | `lean/FutureHistory/Axioms.lean` 及各专题 `.lean` | `cd lean && lake build` | 全部 15 个模块 |
+
+### 4. 给后续 AI Agent 的标准续写 / 贝叶斯更新推演指令（Prompt 模板）
+
+当你需要让一个编程/科研 AI Agent 接手本仓库进行**新年度贝叶斯更新（如录入 2027–2030 现实哨兵数据）**或**新专题/反事实推演**时，可以直接复制以下指令作为任务书：
+
+```markdown
+你正在接手开源形式化未来史学仓库 `Psychohistory`（基于 `MITNC-1.0` 许可，请先确认运行环境符合根目录 `LICENSE` 条款）。
+
+### 一、必读规范（动手前先读）
+1. 阅读 `CHARTER.md`（四阶反文学化铁律）与 `docs/ARCHITECTURE.md`（或中美专项 `us_china_2027_2037/ARCHITECTURE_US_CHINA.md`）。
+2. 严禁脱离实证数据与数学模型进行科幻文学式臆测；所有新增预测必须锚定可溯源的真实数据、显式冲击概率、蒙特卡洛 60% 置信区间 `[P20, P80]` 与 Lean 4 机检定理。
+
+### 二、本次推演任务（由用户填入具体目标）
+- 任务类型：[贝叶斯哨兵校准 / 反事实分支实验 / 新增区域或行业专题]
+- 新增实证观测或假设变更：[例如：2027Q4 观测到 O-01 研发加速倍率 = X、S-UC05 美国并网排队 = Y 个月……]
+
+### 三、必须严格执行的五步闭环流水线
+1. **单真值更新**：先记录新增实证来源，再修改上游 JSON（`data/calibrated_priors_2026.json`、`data/shock_matrix_2027_2077.json`）或仿真模型（`sim/model.py`、`us_china_2027_2037/sim/us_cn_model.py`），确保单真值守恒（概率单纯形 `= 10000 bps`、Hawkes 谱半径严格 `< 1`）。
+2. **确定性仿真重跑**：在仓库根目录运行对应脚本（`python3 -m sim.run_monte_carlo`、`python3 us_china_2027_2037/sim/run_us_china_mc.py`、`python3 micro_lives_2027_2077/sim/project_micro_ledgers.py`），校验 `0 NaN/Inf` 与全部内置硬断言。
+3. **自动导出与形式化编译**：运行 `sim/export_lean_certificates.py` 与 `us_china_2027_2037/sim/export_us_cn_lean_certs.py`；若新增或触发反模型分支，在 `lean/FutureHistory/` 中补充无外部依赖的 Lean 4.37.1 定理。
+4. **硬门禁验收**：进入 `lean/` 执行 `lake build`，必须达成 **0 errors、0 warnings、0 `sorry`、0 `admit`、0 裸 `axiom`、0 `native_decide`**，并用 `#print axioms` 抽检新增定理仅依赖 Lean 标准公理。
+5. **双层文档同步**：先更新对应学术长卷/专题文档并标明改动前后的 `P50 [P20, P80]` 对比，再同步刷新 `guides/` 下对应的通俗易读版，最后按语义化提交信息保留完整 Git 血缘。
+```
+
+---
+
+## ⚖️ 许可协议（MITNC-1.0）
+
+本项目采用 **[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）发布。
+
+- **对绝大多数个人、研究机构与商业企业高度友好**：向除排除主体外的任何人或组织授予与标准 MIT 相同的免费权限——可自由使用、复制、修改、合并、发布、分发、再许可及**用于商业用途**（注：`MITNC` 中的 `NC` 代表 **No Claude**，**并非**非商业限制）。
+- **明确排除条款与数据挖掘保留**：依据 [`LICENSE`](LICENSE) 第 2 条，本许可不向 Anthropic, PBC 及其关联方与 Claude 系列自动化系统授予任何著作权、专利或其他使用、抓取、训练、蒸馏或评估权利，并明确依据欧盟 (EU) 2019/790 号指令第 4(3) 条及全球等效法律保留文本与数据挖掘（TDM）权利。
+- **合规说明**：由于包含特定主体排除条款，`MITNC-1.0` 属于自定义 **source-available** 许可协议，不属于 OSI 认证的传统开放源代码定义（OSD）许可；任何二次分发、衍生作品、数据集或模型权重均须完整保留 [`LICENSE`](LICENSE) 文本及第 2 条约束。
+
+> **引用建议**：引用本仓库形式化定理、仿真轨迹或文本时，请注明仓库地址 `https://github.com/heruoxin/Psychohistory`、对应 Git Commit/Tag 与随机种子（全球 `SEED = 20261229`，中美 `SEED = 20272037`）。
