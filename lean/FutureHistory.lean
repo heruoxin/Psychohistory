@@ -1,8 +1,10 @@
 /-
   FutureHistory: Formal Verification of 50-Year Earth Civilizational Trajectories (2027–2077)
-  Root module hub importing all core mathematical kernels, civilizational axioms,
-  regime dynamics, domain theorem libraries, and 60% credible interval certificate verifiers.
-  All theorems compile cleanly under Lean 4.37.1 with zero `sorry` and zero bare `axiom`.
+  Root module hub importing all 11 core mathematical kernels, civilizational axioms,
+  regime dynamics, domain theorem libraries, regional divergence proofs, and
+  52-year Monte Carlo V2 60% credible interval snapshot certificates.
+  All 12 modules compile cleanly under Lean 4.37.1 with zero `sorry`, zero `native_decide`,
+  and zero bare `axiom`.
 -/
 
 import FutureHistory.Basic
@@ -14,6 +16,8 @@ import FutureHistory.TripartiteGame
 import FutureHistory.GovernanceSovereignty
 import FutureHistory.PhysicalMorphology
 import FutureHistory.EpistemicsLaw
+import FutureHistory.RegionalDivergence
+import FutureHistory.ChronicleProofs
 
 namespace FutureHistory
 

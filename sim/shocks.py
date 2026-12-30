@@ -130,11 +130,11 @@ class ShockEngine:
                 [0.004, 0.946, 0.050],
                 [0.001, 0.007, 0.992],
             ],
-            # E3 (2046-2077): late-century post-CMOS/reversible acceleration & U-shaped R_E revival
+            # E3 (2046-2077): late-century post-CMOS/reversible acceleration & thermodynamic saturation balance (V2-06)
             [
                 [0.948, 0.040, 0.012],
-                [0.003, 0.945, 0.052],
-                [0.001, 0.006, 0.993],
+                [0.003, 0.965, 0.032],
+                [0.001, 0.016, 0.983],
             ],
         ], dtype=np.float64)
 
@@ -258,6 +258,14 @@ class ShockEngine:
         self.idx_ev06 = self.id_to_idx["EV-06"]
         self.idx_ev07 = self.id_to_idx["EV-07"]
         self.idx_ev08 = self.id_to_idx["EV-08"]
+        # V2-02: Existential tail nodes subject to bounded proportional Hawkes excitation
+        self.existential_tail_idxs: Tuple[int, ...] = (
+            self.idx_ev03,
+            self.idx_ev04,
+            self.idx_bs31b,
+            self.idx_bs51,
+        )
+        self.kappa_tail: float = 2.5
 
     def init_state(
         self,
@@ -307,6 +315,14 @@ class ShockEngine:
             "eta_asat": eta_asat,
             "scbf_adoption": scbf_adoption,
             "bs41_kinetic_ever": np.zeros(n_traj, dtype=bool),
+            # V2-02: Persistent sub-tier trackers for EV-04 (G25 vs G26) & BS-5.1 (5.1a/b/c)
+            "ever_ev04_g25": np.zeros(n_traj, dtype=bool),
+            "ever_ev04_g26": np.zeros(n_traj, dtype=bool),
+            "ever_bs51a": np.zeros(n_traj, dtype=bool),
+            "ever_bs51b": np.zeros(n_traj, dtype=bool),
+            "ever_bs51c": np.zeros(n_traj, dtype=bool),
+            # rt2 Blindspot B5: high-seas & darknet irreducible leakage floor
+            "scbf_leak_floor": np.full(n_traj, 0.035, dtype=np.float64),
         }
 
     def _epoch_idx(self, year: int) -> int:
@@ -465,6 +481,11 @@ class ShockEngine:
         if np.any(war_active):
             lam[:, self.idx_bs13b] += np.where(war_active, state["eta_asat"] * 0.012 * np.minimum(1.0, phi_orb / 0.02), 0.0)
 
+        # V2-02: Purely proportional bounded Hawkes excitation on existential tail nodes
+        # Prevents additive A_ij overshoot (30x-500x) on ultra-low-base nodes.
+        for tidx in self.existential_tail_idxs:
+            exc_total[:, tidx] = np.minimum(exc_total[:, tidx], self.kappa_tail * lam[:, tidx])
+
         lam_total = np.where(win_mask, np.maximum(0.0, lam + exc_total), 0.0)
         lam_total[ever & self.oneshot[None, :]] = 0.0
 
@@ -509,6 +530,15 @@ class ShockEngine:
                     u_t = rng.random(len(idx_f))
                     cdf = np.cumsum(self.tier_probs[j])
                     tier_choice[idx_f, j] = np.searchsorted(cdf, u_t).astype(np.int8)
+
+        # V2-02: Persist EV-04 (G25 vs G26) and BS-5.1 (5.1a/b/c) sub-tiers across trajectory
+        if np.any(fired[:, self.idx_ev04]):
+            state["ever_ev04_g25"] |= fired[:, self.idx_ev04] & (tier_choice[:, self.idx_ev04] == 0)
+            state["ever_ev04_g26"] |= fired[:, self.idx_ev04] & (tier_choice[:, self.idx_ev04] == 1)
+        if np.any(fired[:, self.idx_bs51]):
+            state["ever_bs51a"] |= fired[:, self.idx_bs51] & (tier_choice[:, self.idx_bs51] == 0)
+            state["ever_bs51b"] |= fired[:, self.idx_bs51] & (tier_choice[:, self.idx_bs51] == 1)
+            state["ever_bs51c"] |= fired[:, self.idx_bs51] & (tier_choice[:, self.idx_bs51] == 2)
 
         bs41_kinetic_g22 = np.zeros(N, dtype=bool)
         taiwan_silicon_destroyed = np.zeros(N, dtype=bool)
@@ -595,7 +625,20 @@ class ShockEngine:
         counts = state["event_counts"].astype(np.float64)
         eff_events = 0.75 * ever_f + 0.25 * np.minimum(counts, 3.0)
 
-        down = eff_events @ self.down_w
+        # V2-02: Score EV-04, BS-5.1, EV-03, and BS-3.1b by true Phase IVb vs IVa severity
+        down_w_adj = self.down_w.copy()
+        has_tiers = "ever_ev04_g26" in state and "ever_bs51c" in state
+        if has_tiers:
+            down_w_adj[self.idx_ev03] = 26.0
+            down_w_adj[self.idx_bs31b] = 30.0
+            down_w_adj[self.idx_ev04] = 0.0
+            down_w_adj[self.idx_bs51] = 0.0
+
+        down = eff_events @ down_w_adj
+        if has_tiers:
+            down += 6.5 * state["ever_ev04_g25"] + 30.0 * state["ever_ev04_g26"]
+            down += 3.0 * state["ever_bs51a"] + 8.5 * state["ever_bs51b"] + 30.0 * state["ever_bs51c"]
+
         down += 4.5 * (state["ever_fired"][:, self.idx_bs13a] & state["ever_fired"][:, self.idx_gr53])
         down += 3.0 * (state["ever_fired"][:, self.idx_bs13b] & state["ever_fired"][:, self.idx_gr13])
         down += 2.5 * (
@@ -603,21 +646,51 @@ class ShockEngine:
             & state["ever_fired"][:, self.idx_gr21]
             & state["ever_fired"][:, self.idx_bs22a]
         )
-        down += 3.0 * (state["ever_fired"][:, self.idx_bs51] & state["ever_fired"][:, self.idx_gr53])
+        if has_tiers:
+            down += 3.0 * ((state["ever_bs51b"] | state["ever_bs51c"]) & state["ever_fired"][:, self.idx_gr53])
+        else:
+            down += 3.0 * (state["ever_fired"][:, self.idx_bs51] & state["ever_fired"][:, self.idx_gr53])
 
         up = ever_f @ self.up_w
         net = up - down
 
-        catastrophic_x = (
+        catastrophic_x_legacy = (
             state["ever_fired"][:, self.idx_ev03]
             | state["ever_fired"][:, self.idx_ev04]
             | state["ever_fired"][:, self.idx_bs31b]
             | state["ever_fired"][:, self.idx_bs51]
         )
+        if has_tiers:
+            terminal_ruin_ivb = (
+                state["ever_fired"][:, self.idx_ev03]
+                | state["ever_ev04_g26"]
+                | state["ever_fired"][:, self.idx_bs31b]
+                | state["ever_bs51c"]
+            )
+            strict_extinction_ivb = (
+                state["ever_ev04_g26"]
+                | state["ever_fired"][:, self.idx_bs31b]
+                | state["ever_bs51c"]
+            )
+            turbulent_acute_iva = (
+                state["ever_ev04_g25"]
+                | state["ever_bs51a"]
+                | state["ever_bs51b"]
+                | state["ever_fired"][:, self.idx_bs41]
+                | state["ever_fired"][:, self.idx_gr21]
+            )
+        else:
+            terminal_ruin_ivb = catastrophic_x_legacy
+            strict_extinction_ivb = catastrophic_x_legacy
+            turbulent_acute_iva = state["ever_fired"][:, self.idx_bs41] | state["ever_fired"][:, self.idx_gr21]
 
         return {
             "down_score": down,
             "up_score": up,
             "net_score": net,
-            "catastrophic_x": catastrophic_x,
+            "catastrophic_x": terminal_ruin_ivb,
+            "terminal_ruin_ivb": terminal_ruin_ivb,
+            "strict_extinction_ivb": strict_extinction_ivb,
+            "turbulent_acute_iva": turbulent_acute_iva,
+            "catastrophic_x_v1_legacy": catastrophic_x_legacy,
         }
