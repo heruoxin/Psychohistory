@@ -5,15 +5,15 @@
 
 ---
 
-## 核心工程规模与机检指标总览（`v1.1.0-us-china-2027-2037` 实测）
+## 核心工程规模与机检指标总览（`v1.2.0-micro-lives-2027-2077` 实测）
 
 | 架构层级 | 核心模块 / 产物规模 | 关键质量门禁与实测状态 |
 | :--- | :--- | :--- |
-| **经验基线与冲击数据层 (`data/` & `us_china_2027_2037/data/`)** | 7 域全球档案（`3,349` 行）+ 249 项先验 JSON + 47 节点 Hawkes 矩阵 + 中美六层产业栈实证审计（`599` 行，48 项双边先验） | `json.tool` 100% 合法；三模态对数意见池锚定 `(2472, 4542, 2986)`；全局与双边 Hawkes 谱半径严格亚临界 `< 1` |
+| **经验基线与冲击数据层 (`data/` & `us_china_2027_2037/data/` & `micro_lives_2027_2077/data/`)** | 7 域全球档案（`3,349` 行）+ 249 项先验 JSON + 47 节点 Hawkes 矩阵 + 中美六层栈实证（`599` 行，48 双边先验）+ 八国普通人 88 组微观账本 JSON（`530 KB`） | `json.tool` 100% 合法；三模态对数意见池锚定 `(2472, 4542, 2986)`；全局与双边 Hawkes 谱半径严格亚临界 `< 1`；176 组家庭四维收支单纯形精确 `= 10000 bps` |
 | **对抗会商与红蓝军层 (`debates/` & `us_china_2027_2037/debates/`)** | Wave 2 假说书 `h1–h5`（`3,748` 行）+ Wave 3 交叉互审 `c1–c5`（`1,468` 行）+ Wave 5 双红队审计（`897` 行）+ 中美非对称博弈专论（`729` 行） | 17 项跨学科冲突经 `SR-01..SR-10` 去重；完整形式化中美 `Open-W` 互补品商品化、双死区竞速与台海 MSAD 威慑走廊 |
-| **Lean 4.37.1 演绎证明层 (`lean/`)** | **14 个原生模块共 `16,155` 行**（含全球 12 模块 `14,294` 行 + `USChinaCompetition.lean` `994` 行 + `USChinaChronicleProofs.lean` `867` 行）：**`700+` `theorem`** | **零 Mathlib（`packages: []`）**、`lake build` 31 任务零警告零错；**`0 sorry / 0 admit / 0` 裸 `axiom` / `0 native_decide`** |
-| **耦合数值孪生层 (`sim/` & `us_china_2027_2037/sim/`)** | 全球 **`150,000` 轨 52 年 V2 六板块仿真**（`SEED = 20261229`）+ 中美十年 **`130,000` 轨 23 个半年度（`2026H2–2037H2`）耦合仿真**（`SEED = 20272037`） | `0 NaN/Inf`、单纯形精确守恒、全部 52 年全球截面与 23 个中美半年度截面均由 Lean 4 `by decide` 机器证书核验通过 |
-| **专题理论与可读编年史 (`docs/` & 根层)** | 全球 50 年 V2 主编年史（`1,642` 行）+ **中美十年细分编年史（`1,756` 行）** + 双架构总纲（`ARCHITECTURE.md` & `ARCHITECTURE_US_CHINA.md`）+ 七卷专题论著 | 全库超 1,450 处“史学论断 ↔ Lean 定理 ↔ JSON 参数 ↔ 60% CI 证书”四维 `file://` 行号锚点零断链 |
+| **Lean 4.37.1 演绎证明层 (`lean/`)** | **15 个原生模块共 `16,935` 行**（全球 12 模块 `14,295` 行 + `USChinaCompetition.lean` `994` 行 + `USChinaChronicleProofs.lean` `867` 行 + `MicroLivesProofs.lean` `779` 行）：**`710+` `theorem`** | **零 Mathlib（`packages: []`）**、`lake build` 33 任务零警告零错；**`0 sorry / 0 admit / 0` 裸 `axiom` / `0 native_decide`** |
+| **耦合数值孪生层 (`sim/` & 专项仿真)** | 全球 **`150,000` 轨 52 年 V2 六板块仿真**（`SEED = 20261229`）+ 中美十年 **`130,000` 轨 23 半年仿真**（`SEED = 20272037`）+ 八国普通人家庭微观投影引擎（`project_micro_ledgers.py`） | `0 NaN/Inf`、单纯形精确守恒、52 年全球截面、23 个中美半年度截面与 88 组家庭微观账本全部由 Lean 4 `by decide` 机检闭合 |
+| **专题理论与可读编年史 (`docs/` & 根层)** | 全球 50 年 V2 主编年史（`1,642` 行）+ 中美十年细分编年史（`1,756` 行）+ **八国普通人微观口述回顾集（`1,478` 行）** + 双架构总纲 + 七卷专题论著 | 全库超 1,700 处“史学论断 ↔ Lean 定理 ↔ JSON 参数 ↔ 60% CI 证书”四维 `file://` 行号锚点零断链 |
 
 ---
 
@@ -52,6 +52,7 @@ flowchart LR
 | [`CHARTER.md`](./CHARTER.md) | **项目研究宪法**：确立四阶反文学化铁律、D1–D7 全尺度维度、三模态定义及文件分区与集中 Git 门禁 | 全体研究者与审稿人 |
 | [`CHRONICLE_2027_2077_CN.md`](./CHRONICLE_2027_2077_CN.md) | **全球五十年 V2 终版中文主编年史（1,642 行，约 21.75 万字）**：2027–2077 全 51 年逐年立传，融汇 `sim-v2` `150k` 轨、六板块与五相区 | 战略决策者与公众读者 |
 | [`US_CHINA_AI_CHRONICLE_2027_2037_CN.md`](./US_CHINA_AI_CHRONICLE_2027_2037_CN.md) | **中美 AI 产业十年竞争细分编年史（2027–2037，1,756 行，约 21 万字）**：2027H1–2037H2 全 22 个半年度逐期推演、六层产业栈对决与四相区战略剧本 | 产业与地缘战略研究者 |
+| [`MICRO_HISTORY_ORDINARY_LIVES_2027_2077_CN.md`](./MICRO_HISTORY_ORDINARY_LIVES_2027_2077_CN.md) | **2077 行星微观史学口述档案集（1,478 行，约 17.4 万字）**：以八国跨职业普通人（中/美/印/德/日/肯/挪/保护区青年）五截面家庭账本与口述回顾展现半世纪日常剧变 | 公众读者、家庭与社会学研究者 |
 | [`CHRONICLE_2027_2077_V1_CN.md`](./CHRONICLE_2027_2077_V1_CN.md) | **Wave 5 V1 基准中文长卷（926 行）**：基于 `120k` V1 仿真与 10 模块 Lean 库，永久保留作 V1→V2 演进对照存档 | 版本对照与审计复核者 |
 | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | **全球五十年形式化未来史学架构总纲（828 行）**：四阶闭环流水线、四层金字塔拓扑、Lean 4 DAG 与浮点→`by decide` 证书桥接规范 | 架构师与复现工程师 |
 | [`us_china_2027_2037/ARCHITECTURE_US_CHINA.md`](./us_china_2027_2037/ARCHITECTURE_US_CHINA.md) | **中美十年专项形式化架构规范（435 行）**：双尺度公理嵌入、六层非对称栈与 23 半年截面 Lean 证书闭环 | 专项复现与审计工程师 |
@@ -66,7 +67,7 @@ flowchart LR
 | **04** | [`docs/04_REGIME_TRAJECTORIES.md`](./docs/04_REGIME_TRAJECTORIES.md) | 横向对比停滞/线性/指数三模态、双层扩散滞后与 2032 佩雷斯唯一峰全周期专论 | `perez_2032_unique_global_peak`、停滞期 25 年扩散震荡 |
 | **05** | [`docs/05_TRIPARTITE_ONTOLOGY.md`](./docs/05_TRIPARTITE_ONTOLOGY.md) | 物理空间重构、整体—个体拓扑、五级生命谱系、`L-W-S` 生态、`Simplex3` 三元博弈与 `SC-1..SC-5'` 保护区契约 | `510 TW` 废热、`16,863 人/GW`、`25 ms` 光速分片、`1.46M/yr` 外科墙 |
 | **06** | [`docs/06_COUNCIL_SYNTHESIS.md`](./docs/06_COUNCIL_SYNTHESIS.md) | Wave 1–5 跨异构模型辩证演化史、`EX-01..EX-08` 对抗交锋、偏差账本与十大反直觉定理总录 | 聚变提前 22 年撞 `510 TW`、Kish 清洗悖论、国有化闪崩 |
-| **07** | [`docs/07_GIT_PROVENANCE_AND_AUDIT.md`](./docs/07_GIT_PROVENANCE_AND_AUDIT.md) | **全库终局审计总账**：12 模块 `667` 定理公理穷举、**50 条四维行号级溯源矩阵**、8 Tag × 36 Commit × 57 文件血缘 | `badCount = 0` (`3,418` 常量)、`v0.1-init` → `v0.8-formal-loop-closed` |
+| **07** | [`docs/07_GIT_PROVENANCE_AND_AUDIT.md`](./docs/07_GIT_PROVENANCE_AND_AUDIT.md) | **全库终局审计总账**：全库定理解析公理穷举、**50 条四维行号级溯源矩阵**、多版本 Tag 与文件血缘 | `badCount = 0` (`3,418` 常量)、`v0.1-init` → `v1.2.0-micro-lives-2027-2077` |
 
 ### 3. 原始经验数据、对抗辩论、Lean 4 与仿真引擎（L3 & L4）
 
@@ -74,8 +75,10 @@ flowchart LR
 | :--- | :--- | :--- |
 | [`data/`](./data/) | `7` 份原始底稿 + `2` 份 SSOT JSON | [`raw/d1..d7`](./data/raw/)、[`calibrated_priors_2026.json`](./data/calibrated_priors_2026.json)（249 项）、[`shock_matrix_2027_2077.json`](./data/shock_matrix_2027_2077.json)（47 冲击/137 边） |
 | [`debates/`](./debates/) | `12` 份对抗会商与红队档案 | [`wave2_hypotheses/`](./debates/wave2_hypotheses/) (`h1–h5`)、[`wave3_axiomatization/`](./debates/wave3_axiomatization/) (`c1–c5`)、[`wave5_redteam/`](./debates/wave5_redteam/) ([`rt1`](./debates/wave5_redteam/rt1_formal_and_sim_audit.md), [`rt2`](./debates/wave5_redteam/rt2_regional_6blocs_and_blindspots.md)) |
-| [`lean/`](./lean/) | `12` 个 `.lean` 模块（`14,290` 行） | [`FutureHistory.lean`](./lean/FutureHistory.lean)、[`Basic`](./lean/FutureHistory/Basic.lean)、[`Axioms`](./lean/FutureHistory/Axioms.lean)、[`Regimes`](./lean/FutureHistory/Regimes.lean)、[`StochasticCI`](./lean/FutureHistory/StochasticCI.lean)、[`MacroDynamics`](./lean/FutureHistory/MacroDynamics.lean)、[`PhysicalMorphology`](./lean/FutureHistory/PhysicalMorphology.lean)、[`GovernanceSovereignty`](./lean/FutureHistory/GovernanceSovereignty.lean)、[`EpistemicsLaw`](./lean/FutureHistory/EpistemicsLaw.lean)、[`TripartiteGame`](./lean/FutureHistory/TripartiteGame.lean)、[`RegionalDivergence`](./lean/FutureHistory/RegionalDivergence.lean)、[`ChronicleProofs`](./lean/FutureHistory/ChronicleProofs.lean) |
-| [`sim/`](./sim/) | `5` 套 Python 脚本 + `5` 份 V2 产物 | [`shocks.py`](./sim/shocks.py)、[`model.py`](./sim/model.py)、[`run_monte_carlo.py`](./sim/run_monte_carlo.py)、[`sensitivity_audit.py`](./sim/sensitivity_audit.py)、[`export_lean_certificates.py`](./sim/export_lean_certificates.py) → [`sim/outputs/`](./sim/outputs/)（[`summary_ci60`](./sim/outputs/summary_ci60_2027_2077.json), [`annual_csv`](./sim/outputs/annual_trajectories_ci60.csv), [`regime_tables`](./sim/outputs/regime_conditional_tables.md), [`regional_6blocs`](./sim/outputs/regional_6blocs_ci60.md), [`sensitivity_report`](./sim/outputs/sensitivity_report.md)） |
+| [`lean/`](./lean/) | `15` 个 `.lean` 模块（`16,935` 行） | [`FutureHistory.lean`](./lean/FutureHistory.lean)、[`Basic`](./lean/FutureHistory/Basic.lean)、[`Axioms`](./lean/FutureHistory/Axioms.lean)、[`Regimes`](./lean/FutureHistory/Regimes.lean)、[`StochasticCI`](./lean/FutureHistory/StochasticCI.lean)、[`MacroDynamics`](./lean/FutureHistory/MacroDynamics.lean)、[`PhysicalMorphology`](./lean/FutureHistory/PhysicalMorphology.lean)、[`GovernanceSovereignty`](./lean/FutureHistory/GovernanceSovereignty.lean)、[`EpistemicsLaw`](./lean/FutureHistory/EpistemicsLaw.lean)、[`TripartiteGame`](./lean/FutureHistory/TripartiteGame.lean)、[`RegionalDivergence`](./lean/FutureHistory/RegionalDivergence.lean)、[`ChronicleProofs`](./lean/FutureHistory/ChronicleProofs.lean)、[`USChinaCompetition`](./lean/FutureHistory/USChinaCompetition.lean)、[`USChinaChronicleProofs`](./lean/FutureHistory/USChinaChronicleProofs.lean)、[`MicroLivesProofs`](./lean/FutureHistory/MicroLivesProofs.lean) |
+| [`sim/`](./sim/) | `5` 套 Python 脚本 + `5` 份 V2 产物 | [`shocks.py`](./sim/shocks.py)、[`model.py`](./sim/model.py)、[`run_monte_carlo.py`](./sim/run_monte_carlo.py)、[`sensitivity_audit.py`](./sim/sensitivity_audit.py)、[`export_lean_certificates.py`](./sim/export_lean_certificates.py) → [`sim/outputs/`](./sim/outputs/) |
+| [`us_china_2027_2037/`](./us_china_2027_2037/) | 中美十年专项全栈目录 | [`ARCHITECTURE_US_CHINA.md`](./us_china_2027_2037/ARCHITECTURE_US_CHINA.md)、[`data/`](./us_china_2027_2037/data/)、[`debates/`](./us_china_2027_2037/debates/)、[`sim/`](./us_china_2027_2037/sim/)、[`parts/`](./us_china_2027_2037/parts/) |
+| [`micro_lives_2027_2077/`](./micro_lives_2027_2077/) | 八国普通人微观史学专项目录 | [`sim/project_micro_ledgers.py`](./micro_lives_2027_2077/sim/project_micro_ledgers.py)、[`data/eight_personas_ledgers.json`](./micro_lives_2027_2077/data/eight_personas_ledgers.json)、[`data/eight_personas_master_spec.md`](./micro_lives_2027_2077/data/eight_personas_master_spec.md)、[`parts/`](./micro_lives_2027_2077/parts/) |
 
 ---
 
