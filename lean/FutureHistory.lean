@@ -22,6 +22,7 @@ import FutureHistory.RegionalDivergence
 import FutureHistory.ChronicleProofs
 import FutureHistory.USChinaCompetition
 import FutureHistory.USChinaChronicleProofs
+import FutureHistory.MicroLivesProofs
 
 namespace FutureHistory
 
